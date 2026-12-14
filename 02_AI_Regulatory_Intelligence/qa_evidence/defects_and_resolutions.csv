@@ -1,0 +1,5 @@
+defect_id,description,severity,status,resolution
+DEF-0001,Global jurisdiction code collisions with US state codes,High,Resolved,Prefixed global codes with G-
+DEF-0002,ESM require() used in build script,Medium,Resolved,Imported node:crypto at top
+DEF-0003,Sector sheet name exceeded 31 chars,Low,Accepted,Excel truncates; content intact
+DEF-0004,Formula recalculation not engine-verified,Low,Open,Reported as Blocked (REG-T24)

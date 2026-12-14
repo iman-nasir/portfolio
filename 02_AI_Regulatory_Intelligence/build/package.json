@@ -1,0 +1,14 @@
+{
+  "name": "ws02-regulatory-build",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible build toolchain for Workstream 02 AI Regulatory Intelligence register",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "pdfkit": "0.15.0"
+  }
+}

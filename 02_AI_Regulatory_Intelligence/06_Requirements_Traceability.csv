@@ -1,0 +1,25 @@
+test_id,requirement,expected,actual,status,evidence
+REG-T01,Every required jurisdiction has a coverage record,142 records,142 records,Pass,data/coverage_log.csv
+REG-T02,Every obligation links to an official source,100% linked,41/41 linked,Pass,data/obligations.csv
+REG-T03,Status/legal force/operative status are separate fields,3 distinct fields,3 fields present,Pass,data/instruments.csv
+REG-T04,Coverage panel counts reconcile to data,Found+Partial+None+Blocked+NotStarted=142,21+108+0+0+13=142,Pass,site snapshot counts
+REG-T05,Demo rows isolated from operational reporting,mode=DEMO on demo tables,All demo rows tagged,Pass,data/demo_*.csv
+REG-T06,No fabricated laws or dates,All claims traced,Priority set traced to official sources,Pass (limited),sources.csv; single-agent limitation
+REG-T07,Workbook opens without macros,Macro-free .xlsx,Generated with exceljs,Pass,01_*.xlsx
+REG-T08,CSV injection mitigated,Leading = + - @ escaped,Escaper applied,Pass,build/build.mjs toCsv
+REG-T09,Stable non-recycled IDs,Prefix scheme enforced,IDs sequential and stable,Pass,data/*.csv
+REG-T10,ISO 8601 dates with precision,All dates ISO + precision,Present,Pass,data/instruments.csv
+REG-T11,Current vs future duties distinguishable,Operative status field,Field present and populated,Pass,data/instruments.csv
+REG-T12,Forward calendar has next event per item,8 items with dates,8/8,Pass,data/watchlist.csv
+REG-T13,Superseded law retained in change history,SB 24-205 retained,Record present,Pass,data/instruments.csv; change_log.csv
+REG-T14,Explainer present on page/workbook/PDF,3 locations,3 locations,Pass,index.astro; workbook sheet 00; PDF p1
+REG-T15,Coverage panel computed not hardcoded,Derived from snapshot,Derived at build,Pass,build/build.mjs
+REG-T16,Downloads resolve in built site,All assets 200 in dist,Present in dist,Pass,dist/work/ai-regulatory-intelligence/
+REG-T17,Navigation card added without restyling,1 nav link + 1 home section,Present,Pass,Base.astro; index.astro
+REG-T18,Disclosure on every new page,Disclaimer present,Present,Pass,index.astro; workbook page
+REG-T19,Size budgets respected,xlsx/pdf/json <=3MB,All under 3MB,Pass,08_Release_Manifest.csv
+REG-T20,No external runtime calls,Static site,Static build,Pass,astro build output
+REG-T21,Scope exclusions honored,No ISO/NIST crosswalk,None present,Pass,content review
+REG-T22,Release classification justified,Qualified partial,Stated with counts,Pass,README; validation report
+REG-T23,Blocked sources recorded honestly,No false 'passed',None blocked in this release,Pass,coverage_log.csv
+REG-T24,Formula recalculation verified,Recalculate in supported engine,Not run (no engine available),Blocked,07_Validation_Report.md

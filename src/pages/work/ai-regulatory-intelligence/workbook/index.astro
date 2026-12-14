@@ -1,0 +1,178 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import snapshot from '../../../../data/regulatory-snapshot.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const dl = `${base}/work/ai-regulatory-intelligence`;
+const c = snapshot.counts;
+const states = snapshot.coverage.filter((x) => x.layer === 'U.S. state/local');
+const federal = snapshot.coverage.filter((x) => x.layer === 'U.S. federal/industry');
+const global = snapshot.coverage.filter((x) => x.layer === 'Global');
+const obl = snapshot.obligations;
+const watch = snapshot.watchlist;
+const sources = snapshot.sources;
+const instrumentsById = Object.fromEntries(snapshot.instruments.map((i) => [i.id, i]));
+const statuses = [...new Set(obl.map((o) => o.status))];
+const roles = [...new Set(obl.map((o) => o.role.split('; ')[0]))];
+---
+<Base title="Workbook views — AI Regulatory Intelligence" description="Read-only browser views of the AI regulatory intelligence workbook: dashboard, coverage, obligations, forward calendar and sources." path={`${base}/work/ai-regulatory-intelligence/workbook/`}>
+  <p class="kicker">Workbook views</p>
+  <h1>AI regulatory register — read-only views</h1>
+  <p class="lead">The same canonical dataset as the .xlsx, rendered for a browser and a phone. Research cutoff {snapshot.asOf} · <strong>{snapshot.releaseClass}</strong>.</p>
+  <p class="back"><a href={`${base}/work/ai-regulatory-intelligence/`}>← Workstream overview</a> · <a href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Download .xlsx</a> · <a href={`${dl}/02_Executive_Regulatory_Roadmap.pdf`}>Download PDF</a></p>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#dashboard">Dashboard</a><a href="#states">U.S. states</a><a href="#federal">Federal &amp; sector</a>
+    <a href="#global">Global</a><a href="#obligations">Obligations</a><a href="#calendar">Forward calendar</a>
+    <a href="#coverage">Coverage log</a><a href="#sources">Sources</a>
+  </nav>
+
+  <section id="dashboard">
+    <h2>Dashboard</h2>
+    <div class="kpis">
+      <div class="kpi"><span class="n">{c.required}</span><span class="l">required coverage records</span></div>
+      <div class="kpi"><span class="n">{c.found}</span><span class="l">verified instruments found</span></div>
+      <div class="kpi"><span class="n">{c.partial}</span><span class="l">partial research</span></div>
+      <div class="kpi"><span class="n">{c.notStarted}</span><span class="l">not started</span></div>
+      <div class="kpi"><span class="n">{c.instruments}</span><span class="l">instruments</span></div>
+      <div class="kpi"><span class="n">{c.obligations}</span><span class="l">obligations</span></div>
+    </div>
+    <div class="callout"><p>{snapshot.releaseNote}</p></div>
+  </section>
+
+  <section id="states">
+    <h2>U.S. states and D.C.</h2>
+    <p class="note">51 required records. Dispositions are explicit; “partial research” means discovery only, and “not started” is a visible gap.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
+      <tbody>{states.map((s) => (
+        <tr><td>{s.jurisdictionName} <span class="code">{s.jurisdiction}</span></td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section id="federal">
+    <h2>U.S. federal and sector views</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>View</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
+      <tbody>{federal.map((s) => (
+        <tr><td>{s.jurisdictionName}</td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section id="global">
+    <h2>Global coverage</h2>
+    <p class="note">EU-level instruments apply directly across member states; national implementing measures are a separate research step and are shown as partial.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
+      <tbody>{global.map((s) => (
+        <tr><td>{s.jurisdictionName} <span class="code">{s.jurisdiction}</span></td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section id="obligations">
+    <h2>Obligations</h2>
+    <p class="note">Provision-level paraphrases linked to official text. Filter by text, status or role.</p>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Filter obligations…" aria-label="Filter obligations" />
+      <select id="f-status" aria-label="Filter by status"><option value="">All statuses</option>{statuses.map((s) => <option>{s}</option>)}</select>
+      <select id="f-role" aria-label="Filter by role"><option value="">All roles</option>{roles.map((r) => <option>{r}</option>)}</select>
+    </div>
+    <div class="table-scroll"><table id="obl-table">
+      <thead><tr><th>ID</th><th>Instrument</th><th>Provision</th><th>Obligation</th><th>Role</th><th>Status</th><th>Effective</th><th>Evidence</th></tr></thead>
+      <tbody>{obl.map((o) => (
+        <tr data-status={o.status} data-role={o.role.split('; ')[0]}>
+          <td class="code">{o.id}</td>
+          <td>{instrumentsById[o.instrumentId]?.shortName || o.instrumentId}</td>
+          <td>{o.provision}</td>
+          <td>{o.obligation}</td>
+          <td>{o.role}</td>
+          <td><span class={`badge ${o.status === 'Operative' ? 'ok' : 'part'}`}>{o.status}</span></td>
+          <td class="nowrap">{o.effectiveDate}</td>
+          <td class="muted">{o.evidenceNeeded}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+    <p id="obl-empty" class="note" hidden>No obligations match the filters.</p>
+  </section>
+
+  <section id="calendar">
+    <h2>Forward calendar</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Date</th><th>Jurisdiction</th><th>Item</th><th>Stage</th><th>Next event</th></tr></thead>
+      <tbody>{watch.map((w) => (
+        <tr><td class="nowrap">{w.nextEventDate}</td><td>{w.jurisdiction}</td><td>{w.item}</td><td>{w.stage}</td><td class="muted">{w.nextEvent}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section id="coverage">
+    <h2>Coverage log</h2>
+    <p class="note">Every required jurisdiction, its disposition, research method and instruments. This is the evidence behind the completeness panel.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>ID</th><th>Layer</th><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th><th>Last researched</th></tr></thead>
+      <tbody>{snapshot.coverage.map((s) => (
+        <tr><td class="code">{s.id}</td><td>{s.layer}</td><td>{s.jurisdictionName}</td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td><td class="nowrap">{s.lastResearched || '—'}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <section id="sources">
+    <h2>Source register</h2>
+    <p class="note">Official sources are preferred. Trackers are discovery leads only and never sole proof of a duty.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th>ID</th><th>Source</th><th>Publisher</th><th>Type</th><th>Accessed</th></tr></thead>
+      <tbody>{sources.map((s) => (
+        <tr><td class="code">{s.id}</td><td><a href={s.url} rel="noopener">{s.title}</a></td><td>{s.publisher}</td><td>{s.sourceType}</td><td class="nowrap">{s.accessed}</td></tr>
+      ))}</tbody>
+    </table></div>
+  </section>
+
+  <div class="callout warn">
+    <p><strong>Disclaimer.</strong> Research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional.</p>
+  </div>
+
+  <script is:inline>
+    const q = document.getElementById('q');
+    const fs = document.getElementById('f-status');
+    const fr = document.getElementById('f-role');
+    const rows = Array.from(document.querySelectorAll('#obl-table tbody tr'));
+    const empty = document.getElementById('obl-empty');
+    function apply() {
+      const term = (q.value || '').toLowerCase();
+      const st = fs.value, ro = fr.value;
+      let shown = 0;
+      for (const r of rows) {
+        const ok = (!term || r.textContent.toLowerCase().includes(term)) && (!st || r.dataset.status === st) && (!ro || r.dataset.role === ro);
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown !== 0;
+    }
+    [q, fs, fr].forEach((el) => el.addEventListener('input', apply));
+  </script>
+</Base>
+
+<style>
+  .back { font-size: 0.92rem; }
+  .toc { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+  .toc a { text-decoration: none; color: var(--muted); }
+  .toc a:hover { color: var(--ink); text-decoration: underline; }
+  section { scroll-margin-top: 1rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.9rem; margin: 1rem 0 1.5rem; }
+  .kpi { border: 1px solid var(--line); border-radius: 9px; padding: 0.9rem 1rem; background: var(--soft); }
+  .kpi .n { display: block; font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .kpi .l { display: block; font-size: 0.82rem; color: var(--muted); }
+  .note { font-size: 0.9rem; color: var(--muted); max-width: 78ch; }
+  .muted { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+  .code { font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--muted); }
+  .badge { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+  .badge.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .badge.part { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .badge.gap { border-color: var(--line); background: var(--soft); color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 1rem; }
+  .filters input, .filters select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  .filters input { min-width: 16rem; flex: 1; }
+</style>

@@ -1,0 +1,121 @@
+---
+import Base from '../../../layouts/Base.astro';
+import snapshot from '../../../data/regulatory-snapshot.json';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const c = snapshot.counts;
+const found = snapshot.coverage.filter((x) => x.disposition.startsWith('Verified'));
+const partial = snapshot.coverage.filter((x) => x.disposition === 'Partial research');
+const notStarted = snapshot.coverage.filter((x) => x.disposition === 'Not started');
+const priority = snapshot.instruments.filter((i) =>
+  ['REG-EU-LAW-0001','REG-US-CO-LAW-0001','REG-US-TX-LAW-0001','REG-US-CA-LAW-0001','REG-US-IL-LAW-0001','REG-US-NY-LAW-0001','REG-US-FED-LAW-0001','REG-KR-LAW-0001'].includes(i.id)
+);
+const dl = `${base}/work/ai-regulatory-intelligence`;
+---
+<Base title="AI Regulatory Intelligence & Compliance Roadmap — Iman Nasir" description="A working, source-linked AI regulatory register: what AI law requires, where, for whom, from what date, and what to do about it." path={`${base}/work/ai-regulatory-intelligence/`}>
+  <section class="hero">
+    <p class="kicker">Workstream 02 · Regulatory intelligence</p>
+    <h1>AI regulatory intelligence &amp; compliance roadmap</h1>
+    <p class="lead">A working register of what AI law requires — mapped by jurisdiction, role, use case and date, with every obligation traced to official text.</p>
+    <div class="actions">
+      <a class="btn" href={`${base}/work/ai-regulatory-intelligence/workbook/`}>Open the workbook views</a>
+      <a class="btn secondary" href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Download .xlsx</a>
+    </div>
+  </section>
+
+  <section class="explainer" aria-labelledby="explainer-h">
+    <h2 id="explainer-h">What this is, in one paragraph</h2>
+    <p><strong>What this is.</strong> A working AI regulatory register: a filterable, source-linked map of what AI law requires, where, for whom, for which uses, from what date, and what to do about it.</p>
+    <p><strong>The problem it solves.</strong> AI requirements are scattered across 50 states and D.C., a dozen federal regulators and dozens of countries, each with different roles, triggers, thresholds and start dates. Teams therefore either collect laws they cannot act on, or miss a duty buried in an amendment, a commencement order or a sector rule. A static law list makes that worse because it hides its own gaps.</p>
+    <p><strong>How it works.</strong> Four research layers — U.S. state and local, U.S. federal and industry, global, and emerging legislation — feed <strong>one canonical dataset</strong>. Every required jurisdiction gets a coverage record with a real search trail and an explicit disposition, so a gap is visible instead of silently absent. Every obligation is paraphrased at provision level and linked to the official text, with status, legal force, role, trigger, date and evidence kept as separate fields, so current duties are never confused with future, proposed or nonbinding activity. The dashboard, forward calendar and applicability screening then turn the register into named actions with owners and evidence. When a law changes, the same stable IDs carry the update through every view, and the change log preserves what was true before.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-h">
+    <div class="panel-head">
+      <h2 id="panel-h">How you know nothing was missed</h2>
+      <p class="eyebrow">Computed from the data · research cutoff {snapshot.asOf}</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="n">{c.layerCounts.state}/{c.layerCounts.state}</span><span class="l">state + DC coverage records</span></div>
+      <div class="kpi"><span class="n">{c.layerCounts.federal}/{c.layerCounts.federal}</span><span class="l">federal / sector views</span></div>
+      <div class="kpi"><span class="n">{c.layerCounts.global}/{c.layerCounts.global}</span><span class="l">global coverage records</span></div>
+      <div class="kpi"><span class="n">{c.required}</span><span class="l">required records in total</span></div>
+    </div>
+    <div class="dispositions">
+      <div class="disp found"><span class="n">{c.found}</span><span class="l">verified instruments found</span></div>
+      <div class="disp"><span class="n">{c.partial}</span><span class="l">partial research</span></div>
+      <div class="disp"><span class="n">{c.notStarted}</span><span class="l">not started (visible gap)</span></div>
+      <div class="disp"><span class="n">{c.blocked}</span><span class="l">blocked</span></div>
+      <div class="disp"><span class="n">{c.none}</span><span class="l">screened, none found</span></div>
+    </div>
+    <p class="panel-note">A jurisdiction is never shown as “clear” because nothing was found — only as researched with a stated disposition. This release is <strong>{snapshot.releaseClass}</strong>: the priority instrument set is verified at provision level, while many coverage records are discovery-only or not started and are labelled as such.</p>
+    <p class="panel-links"><a href={`${base}/work/ai-regulatory-intelligence/workbook/#coverage`}>See the full coverage log →</a> <a href={`${base}/work/ai-regulatory-intelligence/workbook/#sources`}>Source register →</a></p>
+  </section>
+
+  <h2>What the register contains</h2>
+  <div class="facts">
+    <div><span class="n">{c.instruments}</span><span class="l">canonical instruments</span></div>
+    <div><span class="n">{c.obligations}</span><span class="l">provision-level obligations</span></div>
+    <div><span class="n">{c.watch}</span><span class="l">forward-calendar items</span></div>
+    <div><span class="n">{c.sources}</span><span class="l">official &amp; discovery sources</span></div>
+  </div>
+
+  <h2>Priority instruments in this release</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Instrument</th><th>Jurisdiction</th><th>Status</th><th>Effective</th></tr></thead>
+      <tbody>
+        {priority.map((i) => (
+          <tr><td><a href={i.officialUrl} rel="noopener">{i.shortName}</a></td><td>{i.jurisdiction}</td><td>{i.status}</td><td>{i.effectiveDate}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The five-minute path</h2>
+  <p>A reviewer can move from the explainer to a concrete duty without reading hundreds of rows:</p>
+  <ol>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#dashboard`}>Dashboard</a> — the counts and the release classification.</li>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#states`}>One state law</a> — Texas TRAIGA, operative 1 January 2026.</li>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#federal`}>One sector view</a> — healthcare, with HIPAA and FDA device software.</li>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#global`}>One global view</a> — the EU AI Act and its phased dates.</li>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#calendar`}>One watch item</a> — Colorado’s 2026 replacement rules.</li>
+    <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>One action</a> — an obligation with its owner and evidence.</li>
+  </ol>
+
+  <h2>Downloads</h2>
+  <ul class="downloads">
+    <li><a href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Editable workbook (.xlsx)</a> — macro-free; opens in Excel 2016+/365, Google Sheets and LibreOffice.</li>
+    <li><a href={`${dl}/02_Executive_Regulatory_Roadmap.pdf`}>Executive roadmap (.pdf)</a> — explainer, coverage panel, priority obligations and forward calendar.</li>
+    <li><a href={`${dl}/data.zip`}>Normalized data (.zip)</a> — canonical CSVs for instruments, obligations, coverage, sources and demo profiles.</li>
+    <li><a href={`${dl}/08_Release_Manifest.csv`}>Release manifest (.csv)</a> — file sizes and SHA-256 hashes.</li>
+  </ul>
+
+  <div class="callout warn">
+    <p><strong>What this is not.</strong> A research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional. The release is {snapshot.releaseClass.toLowerCase()}; gaps are shown, not hidden.</p>
+  </div>
+</Base>
+
+<style>
+  .explainer { margin-top: 2.5rem; }
+  .explainer p { max-width: 74ch; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem 1.6rem 1.4rem; margin: 2rem 0 1rem; background: var(--soft); }
+  .panel-head h2 { margin: 0 0 0.2rem; }
+  .panel-head .eyebrow { margin: 0 0 1.1rem; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.9rem; margin-bottom: 1rem; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 0.9rem 1rem; }
+  .kpi .n { display: block; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi .l { display: block; font-size: 0.84rem; color: var(--muted); }
+  .dispositions { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+  .disp { display: inline-flex; align-items: baseline; gap: 0.4rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; background: #fff; font-size: 0.85rem; }
+  .disp .n { font-weight: 750; font-variant-numeric: tabular-nums; }
+  .disp .l { color: var(--muted); }
+  .disp.found { border-color: var(--accent); background: var(--accent-soft); }
+  .panel-note { margin: 1rem 0 0.5rem; font-size: 0.92rem; color: var(--muted); max-width: 78ch; }
+  .panel-links { margin: 0; font-size: 0.92rem; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .facts > div { border-left: 3px solid var(--accent); padding-left: 0.9rem; }
+  .facts .n { display: block; font-size: 1.6rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .facts .l { color: var(--muted); font-size: 0.86rem; }
+  .downloads { padding-left: 1.1rem; }
+  .downloads li { margin: 0.45rem 0; }
+</style>

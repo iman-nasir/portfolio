@@ -1,0 +1,4 @@
+id,name,description,sector,geography,roles,useCases,mode
+DEMO-P1,Northwind Health Assistant (DEMO),Fictional U.S. digital-health company deploying a patient-facing GenAI triage assistant,healthcare,US; EU (Ireland),covered entity; deployer; provider,chatbot; PHI processing; high-risk (EU),DEMO
+DEMO-P2,Meridian Talent Screener (DEMO),Fictional staffing platform using an automated employment decision tool,employment,"US (NYC, IL, CO)",employer; employment agency,AEDT; hiring,DEMO
+DEMO-P3,Aurora Frontier Labs (DEMO),Fictional frontier model developer above the 10^26 FLOPs threshold,technology,US (CA); EU,large frontier developer; GPAI provider,foundation models; synthetic media,DEMO

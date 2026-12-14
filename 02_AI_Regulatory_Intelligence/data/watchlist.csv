@@ -1,0 +1,9 @@
+id,jurisdiction,item,stage,nextEvent,nextEventDate,officialUrl,sourceId
+WATCH-0001,US-FED-GEN,Federal preemption litigation over state AI laws,Litigation / policy,AI Litigation Task Force challenges; Commerce state-law evaluation,2027-03-11,https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/,SRC-0014
+WATCH-0002,EU,Digital Omnibus on AI — implementing acts and guidance,Implementation,Commission guidelines and standards for high-risk and GPAI,2027-08-02,https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113,SRC-0002
+WATCH-0003,CO,Colorado ADMT and chatbot rules,Rulemaking,AG rules 4 CCR 904-6 comment period and hearing,2026-10-26,https://leg.colorado.gov/bills/sb26-189,SRC-0003
+WATCH-0004,BR,Brazil AI Bill PL 2338/2023,Legislation,Chamber of Deputies special committee vote,2027-06-30,https://www.gov.br/anpd/,SRC-0023
+WATCH-0005,CA-FED,Canada federal AI legislation,Legislation,Possible targeted AI/privacy bills following AI for All,2027-06-30,https://www.priv.gc.ca/,SRC-0024
+WATCH-0006,US-FED-GEN,FTC AI policy statement on accuracy suppression,Policy,Final policy statement following July 2026 proposal,2027-01-15,https://www.ftc.gov/,SRC-0015
+WATCH-0007,US-FED-GEN,"Federal ""Super Intelligence"" definition",Policy,Proposed legislative language and statutory review,2027-01-28,https://www.whitehouse.gov/presidential-actions/,SRC-0033
+WATCH-0008,IL,Illinois AI notice rules,Rulemaking,Illinois Department of Human Rights notice rules,2027-01-01,https://www.ilga.gov/,SRC-0011

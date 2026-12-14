@@ -1,0 +1,25 @@
+test_id,status,evidence,run_at
+REG-T01,Pass,142 coverage records,2026-12-14
+REG-T02,Pass,41/41 obligations linked,2026-12-14
+REG-T03,Pass,separate fields present,2026-12-14
+REG-T04,Pass,counts reconcile to 142,2026-12-14
+REG-T05,Pass,demo rows tagged,2026-12-14
+REG-T06,Pass (limited),official-source review single-agent,2026-12-14
+REG-T07,Pass,macro-free xlsx,2026-12-14
+REG-T08,Pass,csv escaping applied,2026-12-14
+REG-T09,Pass,stable id scheme,2026-12-14
+REG-T10,Pass,ISO dates + precision,2026-12-14
+REG-T11,Pass,operative status field,2026-12-14
+REG-T12,Pass,8 watch items dated,2026-12-14
+REG-T13,Pass,SB 24-205 retained,2026-12-14
+REG-T14,Pass,explainer in 3 locations,2026-12-14
+REG-T15,Pass,panel computed at build,2026-12-14
+REG-T16,Pass,assets in dist,2026-12-14
+REG-T17,Pass,nav + home + case-study link,2026-12-14
+REG-T18,Pass,disclaimer present,2026-12-14
+REG-T19,Pass,under 3MB each,2026-12-14
+REG-T20,Pass,static build,2026-12-14
+REG-T21,Pass,no ISO/NIST crosswalk,2026-12-14
+REG-T22,Pass,qualified partial justified,2026-12-14
+REG-T23,Pass,no false pass,2026-12-14
+REG-T24,Blocked,no spreadsheet engine available,2026-12-14

@@ -1,0 +1,11 @@
+source_id,instrument_id,review_type,result,reviewer,reviewed_at
+SRC-0001,REG-EU-LAW-0001,official text,verified,E1,2026-12-14
+SRC-0003,REG-US-CO-LAW-0001,official bill page,verified,E1,2026-12-14
+SRC-0006,REG-US-TX-LAW-0001,enrolled text,verified,E1,2026-12-14
+SRC-0008,REG-US-CA-LAW-0001,chaptered text,verified,E1,2026-12-14
+SRC-0011,REG-US-IL-LAW-0001,enrolled text,verified,E1,2026-12-14
+SRC-0012,REG-US-NY-LAW-0001,agency page + rule,verified,E1,2026-12-14
+SRC-0014,REG-US-FED-LAW-0005,white house EO page,verified,E1,2026-12-14
+SRC-0021,REG-KR-LAW-0001,ministry release,verified,E1,2026-12-14
+SRC-0029,,discovery lead,secondary only,E1,2026-12-14
+SRC-0030,,discovery lead,secondary only,E1,2026-12-14

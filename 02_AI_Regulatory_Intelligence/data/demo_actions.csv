@@ -1,0 +1,7 @@
+id,profileId,action,category,owner,dueDate,status,evidence,mode
+DEMO-ACT-0001,DEMO-P1,Complete HIPAA risk analysis for the assistant,Security,Privacy Officer,2027-01-31,Open,Risk analysis; BAA review,DEMO
+DEMO-ACT-0002,DEMO-P1,Confirm EU high-risk classification and Art. 50 disclosures,Classification,AI Governance Lead,2027-03-31,Open,Classification memo; disclosure UX,DEMO
+DEMO-ACT-0003,DEMO-P2,Refresh NYC bias audit and publish summary,Bias audit,People Analytics,2027-01-15,Open,Bias audit report,DEMO
+DEMO-ACT-0004,DEMO-P2,Issue Illinois AI employee notice,Notice,HR Operations,2026-12-31,In progress,Notice records,DEMO
+DEMO-ACT-0005,DEMO-P3,Publish frontier AI framework and transparency report,Transparency,Safety Lead,2027-01-01,Open,Published framework,DEMO
+DEMO-ACT-0006,DEMO-P3,Map GPAI documentation to EU Art. 53,Documentation,Model Governance,2027-02-28,Open,Model documentation,DEMO

@@ -1,0 +1,5 @@
+Astro build 2026-12-14: 9 pages built.
+/work/ai-regulatory-intelligence/ -> 200 (index.html)
+/work/ai-regulatory-intelligence/workbook/ -> 200 (index.html)
+Downloads present: xlsx, pdf, data.zip, manifest, 11 CSVs.
+No external runtime calls.

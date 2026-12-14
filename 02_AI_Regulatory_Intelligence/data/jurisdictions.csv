@@ -1,0 +1,143 @@
+id,name,layer,kind,required
+AL,Alabama,U.S. state/local,state,true
+AK,Alaska,U.S. state/local,state,true
+AZ,Arizona,U.S. state/local,state,true
+AR,Arkansas,U.S. state/local,state,true
+CA,California,U.S. state/local,state,true
+CO,Colorado,U.S. state/local,state,true
+CT,Connecticut,U.S. state/local,state,true
+DE,Delaware,U.S. state/local,state,true
+DC,District of Columbia,U.S. state/local,state,true
+FL,Florida,U.S. state/local,state,true
+GA,Georgia,U.S. state/local,state,true
+HI,Hawaii,U.S. state/local,state,true
+ID,Idaho,U.S. state/local,state,true
+IL,Illinois,U.S. state/local,state,true
+IN,Indiana,U.S. state/local,state,true
+IA,Iowa,U.S. state/local,state,true
+KS,Kansas,U.S. state/local,state,true
+KY,Kentucky,U.S. state/local,state,true
+LA,Louisiana,U.S. state/local,state,true
+ME,Maine,U.S. state/local,state,true
+MD,Maryland,U.S. state/local,state,true
+MA,Massachusetts,U.S. state/local,state,true
+MI,Michigan,U.S. state/local,state,true
+MN,Minnesota,U.S. state/local,state,true
+MS,Mississippi,U.S. state/local,state,true
+MO,Missouri,U.S. state/local,state,true
+MT,Montana,U.S. state/local,state,true
+NE,Nebraska,U.S. state/local,state,true
+NV,Nevada,U.S. state/local,state,true
+NH,New Hampshire,U.S. state/local,state,true
+NJ,New Jersey,U.S. state/local,state,true
+NM,New Mexico,U.S. state/local,state,true
+NY,New York,U.S. state/local,state,true
+NC,North Carolina,U.S. state/local,state,true
+ND,North Dakota,U.S. state/local,state,true
+OH,Ohio,U.S. state/local,state,true
+OK,Oklahoma,U.S. state/local,state,true
+OR,Oregon,U.S. state/local,state,true
+PA,Pennsylvania,U.S. state/local,state,true
+RI,Rhode Island,U.S. state/local,state,true
+SC,South Carolina,U.S. state/local,state,true
+SD,South Dakota,U.S. state/local,state,true
+TN,Tennessee,U.S. state/local,state,true
+TX,Texas,U.S. state/local,state,true
+UT,Utah,U.S. state/local,state,true
+VT,Vermont,U.S. state/local,state,true
+VA,Virginia,U.S. state/local,state,true
+WA,Washington,U.S. state/local,state,true
+WV,West Virginia,U.S. state/local,state,true
+WI,Wisconsin,U.S. state/local,state,true
+WY,Wyoming,U.S. state/local,state,true
+US-FED-GEN,Federal general (FTC / cross-cutting),U.S. federal/industry,federal,true
+US-FED-BANK,Banking,U.S. federal/industry,federal,true
+US-FED-INS,Insurance,U.S. federal/industry,federal,true
+US-FED-HLT,Healthcare,U.S. federal/industry,federal,true
+US-FED-PAY,Payments / FinTech,U.S. federal/industry,federal,true
+US-FED-SEC,Securities,U.S. federal/industry,federal,true
+US-FED-TEL,Telecom,U.S. federal/industry,federal,true
+US-FED-CI,Critical infrastructure,U.S. federal/industry,federal,true
+US-FED-RET,Retail,U.S. federal/industry,federal,true
+US-FED-TECH,Technology / SaaS,U.S. federal/industry,federal,true
+US-FED-EMP,Employment / HR,U.S. federal/industry,federal,true
+US-FED-GOV,Federal government & contracting,U.S. federal/industry,federal,true
+EU,European Union (level),Global,supranational,true
+G-AT,Austria,Global,country,true
+G-BE,Belgium,Global,country,true
+G-BG,Bulgaria,Global,country,true
+G-HR,Croatia,Global,country,true
+G-CY,Cyprus,Global,country,true
+G-CZ,Czechia,Global,country,true
+G-DK,Denmark,Global,country,true
+G-EE,Estonia,Global,country,true
+G-FI,Finland,Global,country,true
+G-FR,France,Global,country,true
+G-DE,Germany,Global,country,true
+G-GR,Greece,Global,country,true
+G-HU,Hungary,Global,country,true
+G-IE,Ireland,Global,country,true
+G-IT,Italy,Global,country,true
+G-LV,Latvia,Global,country,true
+G-LT,Lithuania,Global,country,true
+G-LU,Luxembourg,Global,country,true
+G-MT,Malta,Global,country,true
+G-NL,Netherlands,Global,country,true
+G-PL,Poland,Global,country,true
+G-PT,Portugal,Global,country,true
+G-RO,Romania,Global,country,true
+G-SK,Slovakia,Global,country,true
+G-SI,Slovenia,Global,country,true
+G-ES,Spain,Global,country,true
+G-SE,Sweden,Global,country,true
+UK,United Kingdom,Global,country,true
+G-CH,Switzerland,Global,country,true
+G-NO,Norway,Global,country,true
+G-IS,Iceland,Global,country,true
+G-LI,Liechtenstein,Global,country,true
+G-TR,Türkiye,Global,country,true
+CA-FED,Canada (federal),Global,country,true
+G-AB,Alberta,Global,subnational,true
+G-BC,British Columbia,Global,subnational,true
+G-MB,Manitoba,Global,subnational,true
+G-NB,New Brunswick,Global,subnational,true
+G-NL,Newfoundland and Labrador,Global,subnational,true
+G-NS,Nova Scotia,Global,subnational,true
+G-NT,Northwest Territories,Global,subnational,true
+G-NU,Nunavut,Global,subnational,true
+G-ON,Ontario,Global,subnational,true
+G-PE,Prince Edward Island,Global,subnational,true
+G-QC,Quebec,Global,subnational,true
+G-SK,Saskatchewan,Global,subnational,true
+G-YT,Yukon,Global,subnational,true
+G-AU,Australia,Global,country,true
+G-CN,China,Global,country,true
+G-IN,India,Global,country,true
+G-ID,Indonesia,Global,country,true
+G-JP,Japan,Global,country,true
+G-MY,Malaysia,Global,country,true
+G-NZ,New Zealand,Global,country,true
+G-PH,Philippines,Global,country,true
+G-SG,Singapore,Global,country,true
+G-KR,South Korea,Global,country,true
+G-TW,Taiwan,Global,country,true
+G-TH,Thailand,Global,country,true
+G-VN,Vietnam,Global,country,true
+G-HK,Hong Kong,Global,country,true
+G-AR,Argentina,Global,country,true
+G-BR,Brazil,Global,country,true
+G-CL,Chile,Global,country,true
+G-CO,Colombia,Global,country,true
+G-CR,Costa Rica,Global,country,true
+G-MX,Mexico,Global,country,true
+G-PA,Panama,Global,country,true
+G-PE,Peru,Global,country,true
+G-UY,Uruguay,Global,country,true
+G-IL,Israel,Global,country,true
+G-SA,Saudi Arabia,Global,country,true
+G-AE,United Arab Emirates,Global,country,true
+G-QA,Qatar,Global,country,true
+G-ZA,South Africa,Global,country,true
+G-NG,Nigeria,Global,country,true
+G-KE,Kenya,Global,country,true
+G-EG,Egypt,Global,country,true

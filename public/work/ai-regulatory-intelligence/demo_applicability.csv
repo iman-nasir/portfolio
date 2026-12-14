@@ -1,0 +1,11 @@
+id,profileId,instrumentId,decision,rationale,confidence,mode
+DEMO-APP-0001,DEMO-P1,REG-US-FED-LAW-0003,Applies,Processes PHI in a patient-facing assistant,high,DEMO
+DEMO-APP-0002,DEMO-P1,REG-US-FED-LAW-0004,Potentially applies,Triage output may meet device software criteria,medium,DEMO
+DEMO-APP-0003,DEMO-P1,REG-EU-LAW-0001,Potentially applies,EU deployment; high-risk classification to confirm,high,DEMO
+DEMO-APP-0004,DEMO-P1,REG-US-CO-LAW-0001,Unknown,Colorado consumer footprint not established,medium,DEMO
+DEMO-APP-0005,DEMO-P2,REG-US-NY-LAW-0001,Applies,AEDT used for NYC candidates,high,DEMO
+DEMO-APP-0006,DEMO-P2,REG-US-IL-LAW-0001,Applies,Illinois employees; AI in hiring,high,DEMO
+DEMO-APP-0007,DEMO-P2,REG-US-CO-LAW-0001,Potentially applies,Colorado deployer duties from 2027,medium,DEMO
+DEMO-APP-0008,DEMO-P3,REG-US-CA-LAW-0001,Applies,Large frontier developer in California,high,DEMO
+DEMO-APP-0009,DEMO-P3,REG-US-IL-LAW-0002,Potentially applies,Illinois frontier duties from 2027,medium,DEMO
+DEMO-APP-0010,DEMO-P3,REG-EU-LAW-0001,Applies,GPAI provider placing models on EU market,high,DEMO
