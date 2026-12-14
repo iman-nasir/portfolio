@@ -9,7 +9,6 @@ const notStarted = snapshot.coverage.filter((x) => x.disposition === 'Not starte
 const priority = snapshot.instruments.filter((i) =>
   ['REG-EU-LAW-0001','REG-US-CO-LAW-0001','REG-US-TX-LAW-0001','REG-US-CA-LAW-0001','REG-US-IL-LAW-0001','REG-US-NY-LAW-0001','REG-US-FED-LAW-0001','REG-KR-LAW-0001'].includes(i.id)
 );
-const dl = `${base}/work/ai-regulatory-intelligence`;
 ---
 <Base title="AI Regulatory Intelligence & Compliance Roadmap — Iman Nasir" description="A working, source-linked AI regulatory register: what AI law requires, where, for whom, from what date, and what to do about it." path={`${base}/work/ai-regulatory-intelligence/`}>
   <section class="hero">
@@ -18,7 +17,6 @@ const dl = `${base}/work/ai-regulatory-intelligence`;
     <p class="lead">A working register of what AI law requires — mapped by jurisdiction, role, use case and date, with every obligation traced to official text.</p>
     <div class="actions">
       <a class="btn" href={`${base}/work/ai-regulatory-intelligence/workbook/`}>Open the workbook views</a>
-      <a class="btn secondary" href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Download .xlsx</a>
     </div>
   </section>
 
@@ -82,13 +80,8 @@ const dl = `${base}/work/ai-regulatory-intelligence`;
     <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>One action</a> — an obligation with its owner and evidence.</li>
   </ol>
 
-  <h2>Downloads</h2>
-  <ul class="downloads">
-    <li><a href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Editable workbook (.xlsx)</a> — macro-free; opens in Excel 2016+/365, Google Sheets and LibreOffice.</li>
-    <li><a href={`${dl}/02_Executive_Regulatory_Roadmap.pdf`}>Executive roadmap (.pdf)</a> — explainer, coverage panel, priority obligations and forward calendar.</li>
-    <li><a href={`${dl}/data.zip`}>Normalized data (.zip)</a> — canonical CSVs for instruments, obligations, coverage, sources and demo profiles.</li>
-    <li><a href={`${dl}/08_Release_Manifest.csv`}>Release manifest (.csv)</a> — file sizes and SHA-256 hashes.</li>
-  </ul>
+  <h2>View-only</h2>
+  <p>Everything in the register — dashboard, states, federal &amp; sector, global, obligations, forward calendar, coverage log and sources — is readable in the browser through the <a href={`${base}/work/ai-regulatory-intelligence/workbook/`}>workbook views</a>. This portfolio is intentionally view-only: no files are served for download. You can print a page from your browser if you want a paper copy.</p>
 
   <div class="callout warn">
     <p><strong>What this is not.</strong> A research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional. The release is {snapshot.releaseClass.toLowerCase()}; gaps are shown, not hidden.</p>
@@ -116,6 +109,4 @@ const dl = `${base}/work/ai-regulatory-intelligence`;
   .facts > div { border-left: 3px solid var(--accent); padding-left: 0.9rem; }
   .facts .n { display: block; font-size: 1.6rem; font-weight: 750; font-variant-numeric: tabular-nums; }
   .facts .l { color: var(--muted); font-size: 0.86rem; }
-  .downloads { padding-left: 1.1rem; }
-  .downloads li { margin: 0.45rem 0; }
 </style>

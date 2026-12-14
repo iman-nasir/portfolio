@@ -78,3 +78,10 @@ footer.site p { max-width: 62ch; }
   .btn { background: var(--accent); color: #0b1512; }
   .chapters li, header.site { background: #161a20; }
 }
+@media print {
+  .skip, nav, .actions, .filters, .toc { display: none !important; }
+  body { background: #fff; color: #000; }
+  .table-scroll { overflow: visible; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+}

@@ -1,6 +1,0 @@
-id,recordId,date,changeType,description,sourceId
-CHG-0001,REG-US-CO-LAW-0001,2026-05-14,Instrument added,SB 26-189 signed; replaces SB 24-205 effective 1 Jan 2027.,SRC-0003
-CHG-0002,REG-US-CO-LAW-0003,2026-05-14,Status changed,SB 24-205 recorded as repealed and replaced; retained for history.,SRC-0003
-CHG-0003,REG-EU-LAW-0001,2026-07-27,Dates amended,Consolidated text reflects Digital Omnibus; high-risk dates moved to 2 Dec 2027 / 2 Aug 2028.,SRC-0002
-CHG-0004,REG-US-TX-LAW-0001,2026-01-01,Status changed,TRAIGA became operative.,SRC-0007
-CHG-0005,REG-US-CA-LAW-0001,2026-01-01,Status changed,SB 53 operative.,SRC-0008

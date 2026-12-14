@@ -1,6 +1,6 @@
 phase,milestone,status,owner,evidence,notes
 0,Toolchain and environment check,Complete,Engineer,build/package.json; build/build.mjs,Node 24 + exceljs 4.4.0 + pdfkit 0.15.0
-1,Canonical schema and coverage scaffolding,Complete,Engineer,data/*.csv; workbook 00-23 sheets,142 coverage records scaffolded
+1,Canonical schema and coverage scaffolding,Complete,Engineer,data/*.csv; workbook 00-13 (14 tabs),142 coverage records scaffolded
 2,Discovery batches,Partial,Engineer,coverage_log.csv,Priority jurisdictions verified; many discovery-only
 3,Provision-level verification,Partial,Engineer,instruments.csv; obligations.csv,Priority instrument set verified
 4,Consolidation and FK checks,Complete,Engineer,build output; data dictionary,Stable IDs; superseded records retained
@@ -9,4 +9,4 @@ phase,milestone,status,owner,evidence,notes
 7,Narrative and ops docs,Complete,Engineer,02_Executive_Regulatory_Roadmap.pdf; 03/04/05/06/07,Explainer and coverage panel included
 8,Review and QA passes,Complete (limited),Engineer,07_Validation_Report.md; qa_evidence/,Single-agent independence limitation disclosed
 9,Release assembly,Complete,Engineer,08_Release_Manifest.csv,Qualified partial classification justified
-10,Stage B publication,Pending owner go-ahead,Engineer,Plan section 6.3,Awaiting explicit publish approval
+10,Stage B publication,In progress,Engineer,Plan section 6.3,Owner approved rev 5; deploying view-only

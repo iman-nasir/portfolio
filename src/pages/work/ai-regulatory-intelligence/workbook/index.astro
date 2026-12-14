@@ -2,7 +2,6 @@
 import Base from '../../../../layouts/Base.astro';
 import snapshot from '../../../../data/regulatory-snapshot.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const dl = `${base}/work/ai-regulatory-intelligence`;
 const c = snapshot.counts;
 const states = snapshot.coverage.filter((x) => x.layer === 'U.S. state/local');
 const federal = snapshot.coverage.filter((x) => x.layer === 'U.S. federal/industry');
@@ -17,8 +16,8 @@ const roles = [...new Set(obl.map((o) => o.role.split('; ')[0]))];
 <Base title="Workbook views — AI Regulatory Intelligence" description="Read-only browser views of the AI regulatory intelligence workbook: dashboard, coverage, obligations, forward calendar and sources." path={`${base}/work/ai-regulatory-intelligence/workbook/`}>
   <p class="kicker">Workbook views</p>
   <h1>AI regulatory register — read-only views</h1>
-  <p class="lead">The same canonical dataset as the .xlsx, rendered for a browser and a phone. Research cutoff {snapshot.asOf} · <strong>{snapshot.releaseClass}</strong>.</p>
-  <p class="back"><a href={`${base}/work/ai-regulatory-intelligence/`}>← Workstream overview</a> · <a href={`${dl}/01_AI_Regulatory_Intelligence_Register.xlsx`}>Download .xlsx</a> · <a href={`${dl}/02_Executive_Regulatory_Roadmap.pdf`}>Download PDF</a></p>
+  <p class="lead">The canonical regulatory dataset, rendered as read-only views for a browser and a phone. Research cutoff {snapshot.asOf} · <strong>{snapshot.releaseClass}</strong>.</p>
+  <p class="back"><a href={`${base}/work/ai-regulatory-intelligence/`}>← Workstream overview</a> · View-only: no files are available for download.</p>
 
   <nav class="toc" aria-label="Sections">
     <a href="#dashboard">Dashboard</a><a href="#states">U.S. states</a><a href="#federal">Federal &amp; sector</a>

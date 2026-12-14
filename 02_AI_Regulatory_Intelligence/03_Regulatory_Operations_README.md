@@ -15,7 +15,7 @@ It is a **research accelerator and illustrative portfolio artifact** — not leg
 
 | File | Purpose |
 |---|---|
-| `01_AI_Regulatory_Intelligence_Register.xlsx` | Flagship workbook (~30 sheets; macro-free .xlsx) |
+| `01_AI_Regulatory_Intelligence_Register.xlsx` | Flagship workbook (~14 sheets; macro-free .xlsx) |
 | `02_Executive_Regulatory_Roadmap.pdf` | 5–8 page hiring-manager briefing |
 | `03_Regulatory_Operations_README.md` | This document |
 | `04_Data_Dictionary.csv` | Field definitions and enums |
@@ -54,7 +54,7 @@ This release: 142 required records (51 state+DC, 12 federal/sector, 79 global); 
 
 1. Edit the canonical CSVs in `data/` (or `build/data.mjs` for structured edits).
 2. From `build/`: `npm ci && node build.mjs`.
-3. The script regenerates the workbook, PDF, manifest, site snapshot, and public assets.
+3. The script regenerates the workbook, PDF, manifest and site snapshot. It does not publish any downloads; the public site is view-only.
 4. From the repo root: `npm run build` and verify the new routes in `dist/`.
 5. Record every material legal change in `change_log.csv` with a stable ID.
 

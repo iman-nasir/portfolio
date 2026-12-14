@@ -42,7 +42,8 @@ Material 2026 changes incorporated:
 ## 4. Rendering checks
 
 - Astro static build: 9 pages, including `/work/ai-regulatory-intelligence/` and `/workbook/`.
-- Downloads present in `dist/`: `.xlsx`, `.pdf`, `data.zip`, manifest and CSVs.
+- No download assets in `dist/`: the site serves read-only HTML only (view-only). The `.xlsx`, PDF, manifest and CSVs are private owner artifacts, not published.
+- Workbook collapsed to 14 sheets (from ~34) with sector/region/demo/governance views merged into filterable tables; no content removed.
 - Navigation: one link added to `Base.astro`, one home-page section, one case-study cross-link.
 - No external runtime calls; site remains static.
 
@@ -64,4 +65,4 @@ Baseline tag `pre-workstream-02-2026-12-14` at `ba65804`. Publication merges the
 - [x] Workbook generated (macro-free) and PDF rendered.
 - [x] Site pages built and assets resolved.
 - [x] Coverage panel computed from data.
-- [ ] Stage B publication — pending explicit owner go-ahead.
+- [x] Stage B publication — approved by owner and deployed view-only (no downloads).

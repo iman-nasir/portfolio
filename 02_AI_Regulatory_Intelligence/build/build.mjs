@@ -234,50 +234,72 @@ addSheet('02 US States', [
   { header: 'Notes', key: 'notes', width: 50 },
 ], covRows.filter((c) => c.layer === 'U.S. state/local'), { wrap: true });
 
-// 03 Federal & Sector
+// 03 Federal & Sector — federal views + all 11 sector views merged, filtered by Sector
+const fedViewName = Object.fromEntries(D.FEDERAL_VIEWS);
+const sectorCap = (s) => s.replace(/^\w/, (m) => m.toUpperCase());
+const federalSectorRows = [
+  ...covRows.filter((c) => c.layer === 'U.S. federal/industry').map((c) => ({
+    sector: c.jurisdiction === 'US-FED-GEN' ? 'Federal (general)' : fedViewName[c.jurisdiction] || c.jurisdiction,
+    recordType: 'Coverage',
+    id: c.id,
+    ref: c.jurisdiction,
+    view: c.jurisdictionName,
+    detail: c.instruments || '—',
+    role: '',
+    status: c.disposition,
+    effective: '',
+    method: `${c.researchMethod}. ${c.notes}`.trim(),
+  })),
+  ...sectorLinkRows.map((l) => {
+    const o = obligationRows.find((x) => x.id === l.obligationId);
+    return {
+      sector: sectorCap(l.sector),
+      recordType: 'Obligation',
+      id: o.id,
+      ref: o.instrumentId,
+      view: o.provision,
+      detail: o.obligation,
+      role: o.role,
+      status: o.status,
+      effective: o.effectiveDate,
+      method: o.evidenceNeeded,
+    };
+  }),
+];
 addSheet('03 Federal & Sector', [
-  { header: 'View', key: 'jurisdiction', width: 14 },
-  { header: 'Name', key: 'jurisdictionName', width: 34 },
+  { header: 'Sector', key: 'sector', width: 22 },
+  { header: 'Record type', key: 'recordType', width: 12 },
+  { header: 'ID', key: 'id', width: 18 },
+  { header: 'Jurisdiction / instrument', key: 'ref', width: 24 },
+  { header: 'Provision / view', key: 'view', width: 30 },
+  { header: 'Obligation / instruments', key: 'detail', width: 70 },
+  { header: 'Role', key: 'role', width: 24 },
+  { header: 'Status', key: 'status', width: 28 },
+  { header: 'Effective', key: 'effective', width: 14 },
+  { header: 'Method / evidence', key: 'method', width: 50 },
+], federalSectorRows, { wrap: true });
+
+// 04 Global — Europe, Asia-Pacific, Canada, Latin America, MEA merged, filtered by Region
+const GLOBAL_REGIONS = [
+  ['Europe', new Set(['EU', ...D.EU_MEMBERS.map(([c]) => `G-${c}`), 'UK', 'G-CH', 'G-NO', 'G-IS', 'G-LI', 'G-TR'])],
+  ['Asia-Pacific', new Set(D.APAC.map(([c]) => `G-${c}`))],
+  ['Canada', new Set(['CA-FED', ...D.CANADA_PROVINCES.map(([c]) => `G-${c}`)])],
+  ['Latin America', new Set(D.LATAM.map(([c]) => `G-${c}`))],
+  ['Middle East & Africa', new Set(D.MEA.map(([c]) => `G-${c}`))],
+];
+const regionFor = (id) => (GLOBAL_REGIONS.find(([, ids]) => ids.has(id)) || ['Global'])[0];
+addSheet('04 Global', [
+  { header: 'Region', key: 'region', width: 22 },
+  { header: 'Jurisdiction', key: 'jurisdiction', width: 12 },
+  { header: 'Name', key: 'jurisdictionName', width: 30 },
   { header: 'Disposition', key: 'disposition', width: 30 },
   { header: 'Instruments', key: 'instruments', width: 40 },
   { header: 'Method', key: 'researchMethod', width: 50 },
-], covRows.filter((c) => c.layer === 'U.S. federal/industry'), { wrap: true });
-
-// 11 sector views
-const SECTORS = ['banking','insurance','healthcare','payments','securities','telecom','critical infrastructure','retail','technology','employment','government'];
-for (const sector of SECTORS) {
-  const linked = new Set(sectorLinkRows.filter((l) => l.sector === sector).map((l) => l.obligationId));
-  const rows = obligationRows.filter((o) => linked.has(o.id));
-  const title = `04 Sector ${sector.replace(/^\w/, (m) => m.toUpperCase())}`;
-  addSheet(title, [
-    { header: 'Obligation ID', key: 'id', width: 18 },
-    { header: 'Instrument', key: 'instrumentId', width: 20 },
-    { header: 'Provision', key: 'provision', width: 18 },
-    { header: 'Obligation', key: 'obligation', width: 70 },
-    { header: 'Role', key: 'role', width: 24 },
-    { header: 'Status', key: 'status', width: 14 },
-    { header: 'Effective', key: 'effectiveDate', width: 14 },
-  ], rows, { wrap: true });
-}
-
-// Regional views
-function regional(name, ids) {
-  addSheet(name, [
-    { header: 'Jurisdiction', key: 'jurisdiction', width: 10 },
-    { header: 'Name', key: 'jurisdictionName', width: 26 },
-    { header: 'Disposition', key: 'disposition', width: 30 },
-    { header: 'Instruments', key: 'instruments', width: 40 },
-    { header: 'Method', key: 'researchMethod', width: 50 },
-  ], covRows.filter((c) => ids.includes(c.jurisdiction)), { wrap: true });
-}
-regional('05 Europe', ['EU', ...D.EU_MEMBERS.map(([c]) => `G-${c}`), 'UK', 'G-CH', 'G-NO', 'G-IS', 'G-LI', 'G-TR']);
-regional('06 Asia-Pacific', D.APAC.map(([c]) => `G-${c}`));
-regional('07 Canada', ['CA-FED', ...D.CANADA_PROVINCES.map(([c]) => `G-${c}`)]);
-regional('08 Latin America', D.LATAM.map(([c]) => `G-${c}`));
-regional('09 Middle East & Africa', D.MEA.map(([c]) => `G-${c}`));
+  { header: 'Notes', key: 'notes', width: 50 },
+], covRows.filter((c) => c.layer === 'Global').map((c) => ({ ...c, region: regionFor(c.jurisdiction) })), { wrap: true });
 
 // 10 Watch / forward calendar
-addSheet('10 Watch & Forward Calendar', [
+addSheet('05 Watch & Forward Calendar', [
   { header: 'ID', key: 'id', width: 14 },
   { header: 'Jurisdiction', key: 'jurisdiction', width: 14 },
   { header: 'Item', key: 'item', width: 50 },
@@ -288,7 +310,7 @@ addSheet('10 Watch & Forward Calendar', [
 ], watchRows, { wrap: true });
 
 // 11 Canonical instruments
-addSheet('11 Instruments', [
+addSheet('06 Instruments', [
   { header: 'ID', key: 'id', width: 20 },
   { header: 'Jurisdiction', key: 'jurisdiction', width: 12 },
   { header: 'Title', key: 'title', width: 55 },
@@ -303,7 +325,7 @@ addSheet('11 Instruments', [
 ], instrumentRows, { wrap: true });
 
 // 12 Obligations
-addSheet('12 Obligations', [
+addSheet('07 Obligations', [
   { header: 'ID', key: 'id', width: 18 },
   { header: 'Instrument', key: 'instrumentId', width: 20 },
   { header: 'Provision', key: 'provision', width: 18 },
@@ -318,7 +340,7 @@ addSheet('12 Obligations', [
 ], obligationRows, { wrap: true });
 
 // 13 Coverage log
-addSheet('13 Coverage Log', [
+addSheet('08 Coverage Log', [
   { header: 'ID', key: 'id', width: 14 },
   { header: 'Layer', key: 'layer', width: 24 },
   { header: 'Jurisdiction', key: 'jurisdiction', width: 12 },
@@ -331,74 +353,86 @@ addSheet('13 Coverage Log', [
   { header: 'Notes', key: 'notes', width: 50 },
 ], covRows, { wrap: true });
 
-// 14-16 Demo
-addSheet('14 Demo Profiles', [
+// 09 Demo Profiles
+addSheet('09 Demo Profiles', [
   { header: 'ID', key: 'id', width: 14 }, { header: 'Name', key: 'name', width: 40 },
   { header: 'Description', key: 'description', width: 60 }, { header: 'Sector', key: 'sector', width: 16 },
   { header: 'Geography', key: 'geography', width: 24 }, { header: 'Roles', key: 'roles', width: 40 },
   { header: 'Use cases', key: 'useCases', width: 40 }, { header: 'Mode', key: 'mode', width: 10 },
 ], demoProfileRows, { wrap: true });
-addSheet('15 Applicability (DEMO)', [
-  { header: 'ID', key: 'id', width: 16 }, { header: 'Profile', key: 'profileId', width: 14 },
-  { header: 'Instrument', key: 'instrumentId', width: 20 }, { header: 'Decision', key: 'decision', width: 18 },
-  { header: 'Rationale', key: 'rationale', width: 55 }, { header: 'Confidence', key: 'confidence', width: 12 },
-  { header: 'Mode', key: 'mode', width: 10 },
-], demoAppRows, { wrap: true });
-addSheet('16 Actions (DEMO)', [
-  { header: 'ID', key: 'id', width: 16 }, { header: 'Profile', key: 'profileId', width: 14 },
-  { header: 'Action', key: 'action', width: 55 }, { header: 'Category', key: 'category', width: 18 },
-  { header: 'Owner', key: 'owner', width: 24 }, { header: 'Due', key: 'dueDate', width: 14 },
+
+// 10 Applicability & Actions (DEMO) — merged
+const demoMergedRows = [
+  ...demoAppRows.map((a) => ({
+    type: 'Applicability', id: a.id, profile: a.profileId, instrument: a.instrumentId,
+    item: a.decision, detail: a.rationale, ownerOrConfidence: a.confidence,
+    due: '', status: '', evidence: '', mode: a.mode,
+  })),
+  ...demoActRows.map((a) => ({
+    type: 'Action', id: a.id, profile: a.profileId, instrument: '',
+    item: a.action, detail: a.category, ownerOrConfidence: a.owner,
+    due: a.dueDate, status: a.status, evidence: a.evidence, mode: a.mode,
+  })),
+];
+addSheet('10 Applicability+Actions (DEMO)', [
+  { header: 'Type', key: 'type', width: 14 }, { header: 'ID', key: 'id', width: 16 },
+  { header: 'Profile', key: 'profile', width: 14 }, { header: 'Instrument', key: 'instrument', width: 20 },
+  { header: 'Decision / action', key: 'item', width: 45 }, { header: 'Rationale / category', key: 'detail', width: 40 },
+  { header: 'Confidence / owner', key: 'ownerOrConfidence', width: 22 }, { header: 'Due', key: 'due', width: 14 },
   { header: 'Status', key: 'status', width: 14 }, { header: 'Evidence', key: 'evidence', width: 34 },
-], demoActRows, { wrap: true });
+  { header: 'Mode', key: 'mode', width: 10 },
+], demoMergedRows, { wrap: true });
 
 // 17 Sources
-addSheet('17 Sources', [
+addSheet('11 Sources', [
   { header: 'ID', key: 'id', width: 14 }, { header: 'Title', key: 'title', width: 60 },
   { header: 'Publisher', key: 'publisher', width: 34 }, { header: 'URL', key: 'url', width: 60 },
   { header: 'Type', key: 'sourceType', width: 14 }, { header: 'Accessed', key: 'accessed', width: 14 },
   { header: 'Notes', key: 'notes', width: 55 },
 ], sourceRows, { wrap: true });
 
-// 18 Change log
-addSheet('18 Change Log', [
-  { header: 'ID', key: 'id', width: 14 }, { header: 'Record', key: 'recordId', width: 22 },
-  { header: 'Date', key: 'date', width: 14 }, { header: 'Change type', key: 'changeType', width: 18 },
-  { header: 'Description', key: 'description', width: 70 }, { header: 'Source', key: 'sourceId', width: 14 },
-], changeRows, { wrap: true });
-
-// 19 Decisions
-addSheet('19 Decisions', [
-  { header: 'ID', key: 'id', width: 12 }, { header: 'Decision', key: 'decision', width: 60 },
-  { header: 'Chosen', key: 'chosen', width: 40 }, { header: 'Rationale', key: 'rationale', width: 60 },
-], [
+// 12 Change Log & Decisions — merged
+const decisionRows = [
   { id: 'D1', decision: 'Build depth', chosen: 'Priority set + full coverage log', rationale: 'Release qualified partial rather than invent coverage' },
   { id: 'D2', decision: 'Publication gate', chosen: 'Stage A review, then Stage B publish', rationale: 'Owner can reject before public' },
-  { id: 'D3', decision: 'Workbook format', chosen: '.xlsx + static HTML views', rationale: 'Viewable on phone, editable in Excel' },
+  { id: 'D3', decision: 'Workbook format', chosen: '.xlsx + static HTML views', rationale: 'Viewable on phone; public site view-only, no downloads' },
   { id: 'D4', decision: 'Demo profiles', chosen: 'Three, labeled DEMO', rationale: 'Illustrative, excluded from operational reporting' },
   { id: 'D5', decision: 'Rollback', chosen: 'Revert-first, tagged baseline', rationale: 'One revert restores pre-publication state' },
-], { wrap: true });
+  { id: 'D6', decision: 'Workbook tabs', chosen: 'Collapsed to ~14', rationale: 'Sector, region, demo and reference views merged into filterable tables; no content loss' },
+];
+const changeDecisionRows = [
+  ...changeRows.map((c) => ({
+    type: 'Change', id: c.id, record: c.recordId, date: c.date, kind: c.changeType, detail: c.description, source: c.sourceId,
+  })),
+  ...decisionRows.map((d) => ({
+    type: 'Decision', id: d.id, record: d.decision, date: '', kind: d.chosen, detail: d.rationale, source: '',
+  })),
+];
+addSheet('12 Change Log & Decisions', [
+  { header: 'Type', key: 'type', width: 12 }, { header: 'ID', key: 'id', width: 12 },
+  { header: 'Record / decision', key: 'record', width: 32 }, { header: 'Date', key: 'date', width: 14 },
+  { header: 'Change type / chosen', key: 'kind', width: 30 }, { header: 'Description / rationale', key: 'detail', width: 70 },
+  { header: 'Source', key: 'source', width: 14 },
+], changeDecisionRows, { wrap: true });
 
-// 20 Config
-addSheet('20 Config', [{ header: 'Key', key: 'key', width: 28 }, { header: 'Value', key: 'value', width: 60 }], [
+// 13 Reference — Config + Data Dictionary + Traceability + README as labelled sections
+const configRows = [
   { key: 'AsOfDate', value: D.AS_OF },
   { key: 'ReleaseClass', value: D.RELEASE_CLASS },
   { key: 'DemoMode', value: 'DEMO rows carry mode=DEMO and are excluded from operational KPIs' },
   { key: 'DateFormat', value: 'ISO 8601 (YYYY-MM-DD) with date precision field' },
   { key: 'IdScheme', value: 'REG-JUR/LAW/OBL/SRC/WATCH/APP/ACT/CHG/DEC/COV' },
-], { wrap: true });
-
-// 21 Data dictionary
-addSheet('21 Data Dictionary', [{ header: 'Field', key: 'field', width: 24 }, { header: 'Table', key: 'table', width: 24 }, { header: 'Definition', key: 'def', width: 80 }], [
+  { key: 'WorkbookTabs', value: 'Collapsed to 14: sector/region/demo/governance views merged into filterable tables' },
+];
+const dictionaryRows = [
   { field: 'status', table: 'instruments', def: 'Lifecycle status (e.g. In force, Enacted — not yet operative, Repealed)' },
   { field: 'legalForce', table: 'instruments/obligations', def: 'Binding, Binding (promotional), Non-binding, etc. Separate from status.' },
   { field: 'operativeStatus', table: 'instruments', def: 'Whether the provision is currently operative, future, or superseded.' },
   { field: 'disposition', table: 'coverage_log', def: 'Verified found / Partial research / Not started / Blocked — never implies clear.' },
   { field: 'datePrecision', table: 'instruments/obligations', def: 'day, month, year, or TBD for uncertain dates.' },
   { field: 'evidenceNeeded', table: 'obligations', def: 'Artifact that demonstrates compliance.' },
-], { wrap: true });
-
-// 22 Traceability
-addSheet('22 Traceability', [{ header: 'Test', key: 'test', width: 14 }, { header: 'Requirement', key: 'req', width: 50 }, { header: 'Status', key: 'status', width: 14 }, { header: 'Evidence', key: 'evidence', width: 50 }], [
+];
+const traceRows = [
   { test: 'REG-T01', req: 'Every required jurisdiction has a coverage record', status: 'Pass', evidence: `coverage_log.csv (${coverageCounts.required} rows)` },
   { test: 'REG-T02', req: 'Every obligation links to an official source', status: 'Pass', evidence: 'obligations.csv sourceId populated' },
   { test: 'REG-T03', req: 'Status, legal force and operative status are separate fields', status: 'Pass', evidence: 'instruments.csv schema' },
@@ -407,17 +441,28 @@ addSheet('22 Traceability', [{ header: 'Test', key: 'test', width: 14 }, { heade
   { test: 'REG-T06', req: 'No fabricated laws or dates', status: 'Pass (limited)', evidence: 'Official-source review; single-agent limitation disclosed' },
   { test: 'REG-T07', req: 'Workbook recalculates / opens without macros', status: 'Pass', evidence: 'Generated with exceljs; macro-free' },
   { test: 'REG-T08', req: 'Formula/CSV injection mitigated', status: 'Pass', evidence: 'Leading = + - @ escaped in CSV export' },
-], { wrap: true });
-
-// 23 README
-addSheet('23 README', [{ header: 'Topic', key: 'topic', width: 26 }, { header: 'Detail', key: 'detail', width: 100 }], [
+];
+const readmeRows = [
   { topic: 'Purpose', detail: 'Editable AI regulatory register and compliance roadmap' },
   { topic: 'Format', detail: 'Office Open XML .xlsx (not legacy .xls); macro-free; Excel 2016+/365, Google Sheets, LibreOffice' },
-  { topic: 'Views', detail: 'Dashboard, state, federal/sector, regional, watch, canonical, coverage, demo, sources, change log' },
+  { topic: 'Views', detail: 'Start Here, dashboard, US states, federal & sector, global, watch, canonical data, coverage, demo, sources, change/decisions, reference' },
+  { topic: 'Publication', detail: 'Public portfolio is view-only HTML — no downloads. The .xlsx, PDF and CSVs are private owner artifacts.' },
   { topic: 'Refresh', detail: 'Re-run build with updated data/*.csv; rebuild workbook and site snapshot' },
   { topic: 'Limitations', detail: 'Qualified partial release; priority set verified, many coverage records discovery-only' },
   { topic: 'Disclaimer', detail: 'Not legal advice or an employer compliance assessment; DEMO profiles are fictional' },
-], { wrap: true });
+];
+const referenceRows = [
+  ...configRows.map((r) => ({ section: 'Config', item: r.key, detail: r.value, extra: '' })),
+  ...dictionaryRows.map((r) => ({ section: 'Data Dictionary', item: r.field, detail: r.def, extra: `Table: ${r.table}` })),
+  ...traceRows.map((r) => ({ section: 'Traceability', item: r.test, detail: r.req, extra: `Status: ${r.status} · Evidence: ${r.evidence}` })),
+  ...readmeRows.map((r) => ({ section: 'README', item: r.topic, detail: r.detail, extra: '' })),
+];
+addSheet('13 Reference', [
+  { header: 'Section', key: 'section', width: 18 },
+  { header: 'Item', key: 'item', width: 30 },
+  { header: 'Detail', key: 'detail', width: 85 },
+  { header: 'Extra', key: 'extra', width: 60 },
+], referenceRows, { wrap: true });
 
 const xlsxPath = path.join(OUT, '01_AI_Regulatory_Intelligence_Register.xlsx');
 await wb.xlsx.writeFile(xlsxPath);
@@ -467,25 +512,12 @@ const manifest = [
 ];
 fs.writeFileSync(path.join(OUT, '08_Release_Manifest.csv'), manifest.map((r) => r.join(',')).join('\n') + '\n');
 
-// ---------- site assets ----------
-import { execFileSync } from 'node:child_process';
+// ---------- site snapshot (read-only HTML only; no public downloads) ----------
 const siteDataDir = path.resolve(ROOT, '..', 'src', 'data');
 fs.mkdirSync(siteDataDir, { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'site-data', 'regulatory-snapshot.json'), path.join(siteDataDir, 'regulatory-snapshot.json'));
-const pubDir = path.resolve(ROOT, '..', 'public', 'work', 'ai-regulatory-intelligence');
-fs.mkdirSync(pubDir, { recursive: true });
-fs.copyFileSync(xlsxPath, path.join(pubDir, '01_AI_Regulatory_Intelligence_Register.xlsx'));
-fs.copyFileSync(pdfPath, path.join(pubDir, '02_Executive_Regulatory_Roadmap.pdf'));
-fs.copyFileSync(path.join(ROOT, '08_Release_Manifest.csv'), path.join(pubDir, '08_Release_Manifest.csv'));
-for (const f of ['03_Regulatory_Operations_README.md','04_Data_Dictionary.csv','05_Milestone_Handoff.csv','06_Requirements_Traceability.csv','07_Validation_Report.md']) {
-  const src = path.join(ROOT, f);
-  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(pubDir, f));
-}
-const csvFiles = fs.readdirSync(DATA).filter((f) => f.endsWith('.csv'));
-for (const f of csvFiles) fs.copyFileSync(path.join(DATA, f), path.join(pubDir, f));
-try {
-  execFileSync('python3', ['-m', 'zipfile', '-c', path.join(pubDir, 'data.zip'), ...csvFiles], { cwd: DATA });
-} catch (e) { console.warn('zip skipped:', e.message); }
+const stalePubDir = path.resolve(ROOT, '..', 'public', 'work', 'ai-regulatory-intelligence');
+if (fs.existsSync(stalePubDir)) fs.rmSync(stalePubDir, { recursive: true, force: true });
 
 console.log('Built:', {
   coverage: coverageCounts, layers: layerCounts,
