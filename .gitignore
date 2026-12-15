@@ -2,3 +2,6 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# Workstream 03 private testing toolkit (exact cue prompts, full simulated responses, release artifacts)
+03_AI_Bias_Fairness_Assurance/

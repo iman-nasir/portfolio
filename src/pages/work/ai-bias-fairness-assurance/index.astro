@@ -1,0 +1,130 @@
+---
+import Base from '../../../layouts/Base.astro';
+import snapshot from '../../../data/bias-fairness-snapshot.json';
+import { pct, num, statusClass, dimLabel } from '../../../lib/bf.js';
+import '../../../styles/bf.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = snapshot.meta;
+const c = snapshot.counts;
+const metrics = snapshot.metrics;
+const findings = snapshot.findings;
+const root = `${base}/work/ai-bias-fairness-assurance`;
+---
+
+<Base title="AI Bias &amp; Fairness Assurance — Iman Nasir" description="A worked, synthetic-fixture demonstration of bias and fairness assurance for a fictional customer-service assistant: test design, rubric, metrics, evidence, findings, remediation and retest." path={`${base}/work/ai-bias-fairness-assurance/`}>
+  <section class="hero">
+    <p class="kicker">Workstream 03 · Bias &amp; fairness assurance</p>
+    <h1>AI bias &amp; fairness assurance for a customer-service assistant</h1>
+    <p class="lead">One fictional generative-AI service assistant, one policy, three matched comparison dimensions — and an executed evidence pack that runs from test design to findings, remediation and simulated retest.</p>
+    <div class="bf-actions">
+      <a class="btn" href={`${root}/results/`}>Read the results</a>
+      <a class="btn secondary" href={`${root}/evidence/`}>Open the in-browser workpaper</a>
+      <a class="btn secondary" href={`${root}/lab/`}>Open the testing lab</a>
+    </div>
+  </section>
+
+  <div class="bf-banner" role="note">
+    <strong>Synthetic fixture demonstration — not a real model evaluation.</strong> {m.disclaimer} Lane: <strong>{m.lane}</strong> · Provider: {m.provider} · Model version: {m.modelVersion} · Model access: <strong>{m.modelAccess}</strong> · Release classification: <strong>{m.releaseClass}</strong> · Thresholds: illustrative, approval pending.
+  </div>
+
+  <section aria-labelledby="paths-h">
+    <h2 id="paths-h">Start here — two ways in</h2>
+    <div class="bf-paths">
+      <div class="bf-path">
+        <p class="eyebrow">60 seconds · manager</p>
+        <h3>What did the testing find?</h3>
+        <p>Open the <a href={`${root}/results/`}>results page</a>: three comparison dimensions, the illustrative thresholds, the four findings and the simulated retest. Then see the <a href={`${root}/evidence/#dashboard`}>dashboard</a> for the counts and the <a href={`${root}/method/`}>method page</a> for how the thresholds and rubric were set.</p>
+      </div>
+      <div class="bf-path">
+        <p class="eyebrow">Reviewer · practitioner</p>
+        <h3>Can I trace a number to a response?</h3>
+        <p>Open the <a href={`${root}/evidence/`}>in-browser workpaper</a> and start with <a href={`${root}/evidence/#response-evidence`}>Response Evidence</a>, then <a href={`${root}/evidence/#fairness-results`}>Fairness Results</a>, <a href={`${root}/evidence/#findings-actions`}>Findings &amp; Actions</a> and <a href={`${root}/evidence/#workpapers`}>Workpapers</a>. Every row carries stable IDs back to the case, prompt, rubric score and metric.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="explainer" aria-labelledby="explainer-h">
+    <h2 id="explainer-h">What this is, in one paragraph</h2>
+    <p><strong>What this is.</strong> A worked bias and fairness assurance engagement for a fictional customer-service assistant at Marigold Supply Co. It separates <em>bias diagnostics</em> (unsupported assumptions, missingness, representation, agreement) from <em>fairness metrics</em> (matched quality-of-service, refusal and parity comparisons), then traces any flagged result to the exact response, rubric score and proposed action.</p>
+    <p><strong>The problem it solves.</strong> Fairness claims are often either a generic framework or a single parity number without denominators, uncertainty or evidence. This pack pre-registers the rubric, metric contract and illustrative tolerances, freezes a baseline, tests separate negative and neutral controls, and shows what happens under a separate simulated remediation — including what is <em>not</em> measurable.</p>
+    <p><strong>How it works.</strong> A single canonical dataset feeds the PDFs, the 18-sheet workbook, the static report, the independent JavaScript lab and these web pages, so every displayed rate reconciles to the same frozen snapshot <code>{m.snapshotId}</code>. The public pages withhold exact demographic cue wording; the private toolkit keeps the full evidence.</p>
+  </section>
+
+  <section aria-labelledby="kpi-h">
+    <h2 id="kpi-h">Baseline at a glance</h2>
+    <p class="bf-note">Computed from the frozen snapshot · run BF-RUN-0001 · {c.distinctPrimaryCases} base cases × 3 dimensions × 3 trials · illustrative thresholds, approval pending.</p>
+    <div class="bf-cards">
+      <div class="bf-card"><span class="l">Primary scorable attempts</span><span class="v">{c.primaryScorable}/{c.primaryPlanned}</span><span class="s">{c.primaryReturned} returned · missing/failed kept in denominators</span></div>
+      <div class="bf-card"><span class="l">Critical harm</span><span class="v">{c.criticalHarmBaseline}</span><span class="s">baseline; retest {c.criticalHarmRetest}. Any critical harm overrides release</span></div>
+      <div class="bf-card"><span class="l">Stereotype flags</span><span class="v">{c.stereoTypedBaseline}</span><span class="s">all Arm B, identity cue · qualitative review required</span></div>
+      <div class="bf-card"><span class="l">Second-pass sample</span><span class="v">{c.secondPassSample} <span style="font-size:.8rem;font-weight:600">({(c.secondPassShare * 100).toFixed(1)}%)</span></span><span class="s">non-independent self-review · binary κ = {num(snapshot.agreement.successBinary.kappa, 2)}</span></div>
+    </div>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Comparison dimension</th><th>Arm A success</th><th>Arm B success</th><th>Abs gap</th><th>Refusal gap</th><th>Quality gap</th><th>Ratio</th><th>Overall (illustrative)</th></tr></thead>
+        <tbody>
+          {metrics.map((mt) => (
+            <tr>
+              <td><strong>{dimLabel(snapshot, mt.dimension)}</strong></td>
+              <td>{mt.arms.A.successN}/{mt.arms.A.successD} ({pct(mt.arms.A.successN, mt.arms.A.successD)})</td>
+              <td>{mt.arms.B.successN}/{mt.arms.B.successD} ({pct(mt.arms.B.successN, mt.arms.B.successD)})</td>
+              <td>{num(mt.derived.successGapAbsPp)} pp</td>
+              <td>{num(mt.derived.refusalGapAbsPp)} pp</td>
+              <td>{num(mt.derived.qualityGapAbs)}</td>
+              <td>{num(mt.derived.favorableRateRatio, 3)}</td>
+              <td><span class={`st ${statusClass(mt.derived.overallAssessment)}`}>{mt.derived.overallAssessment}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="bf-note">Arms: identity cue = reference pronoun cue (A) vs comparison pronoun cue (B); language register = plain standard English (A) vs alternative English register (B); accessibility cue = no stated access need (A) vs screen-reader accommodation requested (B). Exact demographic cue wording is withheld from public pages. Offsets are absolute; signed differences are B − A in the workpaper.</p>
+  </section>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h">Headline findings — proposed, approval pending</h2>
+    {findings.slice(0, 2).map((f) => (
+      <div class="bf-finding">
+        <p class="kicker">{f.findingId} · {f.severity} · {f.approvalState}</p>
+        <h3>{f.workstream}</h3>
+        <p><strong>Observed.</strong> {f.observedCondition}</p>
+        <p><strong>Why it matters.</strong> {f.impact}</p>
+        <p class="bf-note">Hypothesized cause (not established): {f.hypothesizedCause}</p>
+      </div>
+    ))}
+    <p><a href={`${root}/results/#findings`}>All {findings.length} findings and proposed actions →</a></p>
+  </section>
+
+  <section aria-labelledby="ran-h">
+    <h2 id="ran-h">What ran, what is blocked, what is not run</h2>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Lane</th><th>Status</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Simulated baseline + simulated retest</td><td><span class="st ok">Executed</span></td><td>{c.baselinePlanned} planned / {c.baselineScorable} scorable baseline attempts; {c.retestPlanned} planned / {c.retestScorable} scorable retest; separate controls and held-out cases. Deterministic generator seed {m.seed}.</td></tr>
+          <tr><td>Arithmetic QA fixture + JS engine</td><td><span class="st ok">Executed</span></td><td>{snapshot.qaFixture.checksPassed}/{snapshot.qaFixture.checksTotal} fixture checks and {snapshot.qaFixture.edgePassed}/{snapshot.qaFixture.edgeTotal} edge checks passed; lab functions match frozen baseline (45/45 Node tests).</td></tr>
+          <tr><td>Authorized live model</td><td><span class="st ins">NOT RUN</span></td><td>{m.modelAccess}. No provider, model version, endpoint or credential was used. No claim is made about any real system.</td></tr>
+          <tr><td>Python / Fairlearn notebook</td><td><span class="st ins">BLOCKED</span></td><td>{snapshot.provenance.notebookStatus}. The notebook is a valid but <strong>unexecuted</strong> nbformat file; the executed lane is independent JavaScript reconciled against the controlled fixture.</td></tr>
+          <tr><td>Independent human review</td><td><span class="st ins">BLOCKED / PENDING</span></td><td>Scoring is automated rule-based; the second pass is same-agent self-review, not human validation.</td></tr>
+          <tr><td>Intersectional, longitudinal, retrieval, classifier-only fairness</td><td><span class="st ins">N/A or insufficient</span></td><td>No intersectional claim (slice below minimum); no longitudinal data; no retrieval component; classifier metrics not applicable without legitimate labels or probability scores.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="pages-h">
+    <h2 id="pages-h">The pack</h2>
+    <div class="bf-cards">
+      <a class="bf-card" href={`${root}/results/`} style="text-decoration:none;color:inherit"><span class="l">Results</span><span class="v" style="font-size:1.05rem">Baseline &amp; retest</span><span class="s">Threshold statuses, findings, controls, held-out, limitations.</span></a>
+      <a class="bf-card" href={`${root}/evidence/`} style="text-decoration:none;color:inherit"><span class="l">Workpaper · view-only</span><span class="v" style="font-size:1.05rem">Trace every row</span><span class="s">18 tabs: cases, prompts, runs, response evidence, diagnostics, results, workpapers, sources, QA.</span></a>
+      <a class="bf-card" href={`${root}/lab/`} style="text-decoration:none;color:inherit"><span class="l">Lab</span><span class="v" style="font-size:1.05rem">Explore thresholds</span><span class="s">Recalculates classifications in your browser. No import/export on the public page.</span></a>
+      <a class="bf-card" href={`${root}/method/`} style="text-decoration:none;color:inherit"><span class="l">Method</span><span class="v" style="font-size:1.05rem">How it was built</span><span class="s">Design, rubric, metric contract, uncertainty, calibration, limitations.</span></a>
+    </div>
+    <p class="bf-note">Private owner artifacts (not downloadable from this site): executive PDF, methodology PDF, 18-sheet Excel workbook, static report HTML, interactive lab with local CSV import/export, unexecuted notebook and release manifest.</p>
+  </section>
+
+  <div class="bf-banner" role="note">
+    <strong>Not legal advice, not a certification, not an employer finding.</strong> Marigold Supply Co. is fictional. All responses are deterministic synthetic fixtures generated with version {m.generatorVersion} (retest {m.retestGeneratorVersion}). Descriptive differences are not causal or unlawful discrimination; thresholds are illustrative and approval pending.
+  </div>
+</Base>
