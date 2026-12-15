@@ -16,7 +16,24 @@ const priority = snapshot.instruments.filter((i) =>
     <h1>AI regulatory intelligence &amp; compliance roadmap</h1>
     <p class="lead">A working register of what AI law requires — mapped by jurisdiction, role, use case and date, with every obligation traced to official text.</p>
     <div class="actions">
-      <a class="btn" href={`${base}/work/ai-regulatory-intelligence/workbook/`}>Open the workbook views</a>
+      <a class="btn" href={`${base}/work/ai-regulatory-intelligence/workbook/`}>Open the workbook</a>
+      <a class="btn secondary" href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>Jump to obligations</a>
+    </div>
+  </section>
+
+  <section class="start" aria-labelledby="start-h">
+    <h2 id="start-h">Start here — two ways in</h2>
+    <div class="paths">
+      <div class="path">
+        <p class="eyebrow">60 seconds</p>
+        <h3>Recruiters &amp; hiring managers</h3>
+        <p>Open the workbook on <a href={`${base}/work/ai-regulatory-intelligence/workbook/#start`}>00 Start Here</a>, then check the <a href={`${base}/work/ai-regulatory-intelligence/workbook/#dashboard`}>dashboard</a> and the <a href={`${base}/work/ai-regulatory-intelligence/workbook/#coverage`}>coverage log</a>. The log shows what was researched and what was not — no jurisdiction is implied clear just because nothing was found.</p>
+      </div>
+      <div class="path">
+        <p class="eyebrow">Policy &amp; compliance</p>
+        <h3>Policy writers</h3>
+        <p>Go straight to <a href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>07 Obligations</a>, filter by role or status, read the provision and the evidence needed, then use the <a href={`${base}/work/ai-regulatory-intelligence/workbook/#calendar`}>forward calendar</a> to plan dates. Every row links back to an official source.</p>
+      </div>
     </div>
   </section>
 
@@ -69,7 +86,17 @@ const priority = snapshot.instruments.filter((i) =>
     </table>
   </div>
 
-  <h2>The five-minute path</h2>
+  <h2>How to use it for policy writing</h2>
+  <p>The workbook is the working surface. It is presented in the browser as a spreadsheet with the same 14 tabs as the editable file, so a reviewer can filter rows without Excel.</p>
+  <ol>
+    <li><strong>Find the duty.</strong> Open <a href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>07 Obligations</a> and filter by role (for example <em>deployer</em> or <em>employer</em>) and status.</li>
+    <li><strong>Read the provision and the evidence.</strong> Each row pairs the paraphrase with the official text and the artifact a policy should produce — a risk analysis, a notice, a bias audit, a training record.</li>
+    <li><strong>Turn evidence into controls.</strong> Use the evidence column as the starting outline for a policy section, then check the instrument’s legal force and operative date before relying on it.</li>
+    <li><strong>Plan the dates.</strong> Put future duties and watch items into the <a href={`${base}/work/ai-regulatory-intelligence/workbook/#calendar`}>forward calendar</a>, and keep current duties separate from proposals.</li>
+    <li><strong>Check coverage before calling a jurisdiction clear.</strong> The <a href={`${base}/work/ai-regulatory-intelligence/workbook/#coverage`}>coverage log</a> states the disposition for every required jurisdiction.</li>
+  </ol>
+
+  <h2>The five-minute review path</h2>
   <p>A reviewer can move from the explainer to a concrete duty without reading hundreds of rows:</p>
   <ol>
     <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#dashboard`}>Dashboard</a> — the counts and the release classification.</li>
@@ -80,8 +107,8 @@ const priority = snapshot.instruments.filter((i) =>
     <li><a href={`${base}/work/ai-regulatory-intelligence/workbook/#obligations`}>One action</a> — an obligation with its owner and evidence.</li>
   </ol>
 
-  <h2>View-only</h2>
-  <p>Everything in the register — dashboard, states, federal &amp; sector, global, obligations, forward calendar, coverage log and sources — is readable in the browser through the <a href={`${base}/work/ai-regulatory-intelligence/workbook/`}>workbook views</a>. This portfolio is intentionally view-only: no files are served for download. You can print a page from your browser if you want a paper copy.</p>
+  <h2>View-only, with a spreadsheet view</h2>
+  <p>The <a href={`${base}/work/ai-regulatory-intelligence/workbook/`}>workbook</a> is a tabbed, spreadsheet-style view of the same 14 tabs as the editable file — dashboard, states, federal &amp; sector, global, obligations, forward calendar, coverage log and sources — with search and filters on each tab. This portfolio is intentionally view-only: no files are served for download. The editable <code>.xlsx</code> and PDF are private owner artifacts, not public downloads. You can print a page from your browser if you want a paper copy.</p>
 
   <div class="callout warn">
     <p><strong>What this is not.</strong> A research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional. The release is {snapshot.releaseClass.toLowerCase()}; gaps are shown, not hidden.</p>
@@ -91,6 +118,12 @@ const priority = snapshot.instruments.filter((i) =>
 <style>
   .explainer { margin-top: 2.5rem; }
   .explainer p { max-width: 74ch; }
+  .start { margin-top: 2.25rem; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .path { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.15rem; background: var(--soft); }
+  .path .eyebrow { margin: 0 0 0.25rem; }
+  .path h3 { margin: 0 0 0.5rem; }
+  .path p { margin-bottom: 0; }
   .panel { border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem 1.6rem 1.4rem; margin: 2rem 0 1rem; background: var(--soft); }
   .panel-head h2 { margin: 0 0 0.2rem; }
   .panel-head .eyebrow { margin: 0 0 1.1rem; }

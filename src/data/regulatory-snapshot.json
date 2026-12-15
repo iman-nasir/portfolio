@@ -466,6 +466,7 @@
       "name": "European Union (level)",
       "layer": "Global",
       "kind": "supranational",
+      "region": "Europe",
       "required": true
     },
     {
@@ -473,6 +474,7 @@
       "name": "Austria",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -480,6 +482,7 @@
       "name": "Belgium",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -487,6 +490,7 @@
       "name": "Bulgaria",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -494,6 +498,7 @@
       "name": "Croatia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -501,6 +506,7 @@
       "name": "Cyprus",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -508,6 +514,7 @@
       "name": "Czechia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -515,6 +522,7 @@
       "name": "Denmark",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -522,6 +530,7 @@
       "name": "Estonia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -529,6 +538,7 @@
       "name": "Finland",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -536,6 +546,7 @@
       "name": "France",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -543,6 +554,7 @@
       "name": "Germany",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -550,6 +562,7 @@
       "name": "Greece",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -557,6 +570,7 @@
       "name": "Hungary",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -564,6 +578,7 @@
       "name": "Ireland",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -571,6 +586,7 @@
       "name": "Italy",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -578,6 +594,7 @@
       "name": "Latvia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -585,6 +602,7 @@
       "name": "Lithuania",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -592,6 +610,7 @@
       "name": "Luxembourg",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -599,6 +618,7 @@
       "name": "Malta",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -606,6 +626,7 @@
       "name": "Netherlands",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -613,6 +634,7 @@
       "name": "Poland",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -620,6 +642,7 @@
       "name": "Portugal",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -627,6 +650,7 @@
       "name": "Romania",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -634,6 +658,7 @@
       "name": "Slovakia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -641,6 +666,7 @@
       "name": "Slovenia",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -648,6 +674,7 @@
       "name": "Spain",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -655,6 +682,7 @@
       "name": "Sweden",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -662,6 +690,7 @@
       "name": "United Kingdom",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -669,6 +698,7 @@
       "name": "Switzerland",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -676,6 +706,7 @@
       "name": "Norway",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -683,6 +714,7 @@
       "name": "Iceland",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -690,6 +722,7 @@
       "name": "Liechtenstein",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -697,6 +730,7 @@
       "name": "Türkiye",
       "layer": "Global",
       "kind": "country",
+      "region": "Europe",
       "required": true
     },
     {
@@ -704,97 +738,111 @@
       "name": "Canada (federal)",
       "layer": "Global",
       "kind": "country",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-AB",
+      "id": "CA-AB",
       "name": "Alberta",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-BC",
+      "id": "CA-BC",
       "name": "British Columbia",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-MB",
+      "id": "CA-MB",
       "name": "Manitoba",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-NB",
+      "id": "CA-NB",
       "name": "New Brunswick",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-NL",
+      "id": "CA-NL",
       "name": "Newfoundland and Labrador",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-NS",
+      "id": "CA-NS",
       "name": "Nova Scotia",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-NT",
+      "id": "CA-NT",
       "name": "Northwest Territories",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-NU",
+      "id": "CA-NU",
       "name": "Nunavut",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-ON",
+      "id": "CA-ON",
       "name": "Ontario",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-PE",
+      "id": "CA-PE",
       "name": "Prince Edward Island",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-QC",
+      "id": "CA-QC",
       "name": "Quebec",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-SK",
+      "id": "CA-SK",
       "name": "Saskatchewan",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
-      "id": "G-YT",
+      "id": "CA-YT",
       "name": "Yukon",
       "layer": "Global",
       "kind": "subnational",
+      "region": "Canada",
       "required": true
     },
     {
@@ -802,6 +850,7 @@
       "name": "Australia",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -809,6 +858,7 @@
       "name": "China",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -816,6 +866,7 @@
       "name": "India",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -823,6 +874,7 @@
       "name": "Indonesia",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -830,6 +882,7 @@
       "name": "Japan",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -837,6 +890,7 @@
       "name": "Malaysia",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -844,6 +898,7 @@
       "name": "New Zealand",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -851,6 +906,7 @@
       "name": "Philippines",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -858,6 +914,7 @@
       "name": "Singapore",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -865,6 +922,7 @@
       "name": "South Korea",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -872,6 +930,7 @@
       "name": "Taiwan",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -879,6 +938,7 @@
       "name": "Thailand",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -886,6 +946,7 @@
       "name": "Vietnam",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -893,6 +954,7 @@
       "name": "Hong Kong",
       "layer": "Global",
       "kind": "country",
+      "region": "Asia-Pacific",
       "required": true
     },
     {
@@ -900,6 +962,7 @@
       "name": "Argentina",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -907,6 +970,7 @@
       "name": "Brazil",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -914,6 +978,7 @@
       "name": "Chile",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -921,6 +986,7 @@
       "name": "Colombia",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -928,6 +994,7 @@
       "name": "Costa Rica",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -935,6 +1002,7 @@
       "name": "Mexico",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -942,6 +1010,7 @@
       "name": "Panama",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -949,6 +1018,7 @@
       "name": "Peru",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -956,6 +1026,7 @@
       "name": "Uruguay",
       "layer": "Global",
       "kind": "country",
+      "region": "Latin America",
       "required": true
     },
     {
@@ -963,6 +1034,7 @@
       "name": "Israel",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -970,6 +1042,7 @@
       "name": "Saudi Arabia",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -977,6 +1050,7 @@
       "name": "United Arab Emirates",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -984,6 +1058,7 @@
       "name": "Qatar",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -991,6 +1066,7 @@
       "name": "South Africa",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -998,6 +1074,7 @@
       "name": "Nigeria",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -1005,6 +1082,7 @@
       "name": "Kenya",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     },
     {
@@ -1012,6 +1090,7 @@
       "name": "Egypt",
       "layer": "Global",
       "kind": "country",
+      "region": "Middle East & Africa",
       "required": true
     }
   ],
@@ -1019,6 +1098,7 @@
     {
       "id": "REG-COV-0001",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "AL",
       "jurisdictionName": "Alabama",
       "kind": "state",
@@ -1033,6 +1113,7 @@
     {
       "id": "REG-COV-0002",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "AK",
       "jurisdictionName": "Alaska",
       "kind": "state",
@@ -1047,6 +1128,7 @@
     {
       "id": "REG-COV-0003",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "AZ",
       "jurisdictionName": "Arizona",
       "kind": "state",
@@ -1061,6 +1143,7 @@
     {
       "id": "REG-COV-0004",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "AR",
       "jurisdictionName": "Arkansas",
       "kind": "state",
@@ -1075,6 +1158,7 @@
     {
       "id": "REG-COV-0005",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "CA",
       "jurisdictionName": "California",
       "kind": "state",
@@ -1089,6 +1173,7 @@
     {
       "id": "REG-COV-0006",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "CO",
       "jurisdictionName": "Colorado",
       "kind": "state",
@@ -1103,6 +1188,7 @@
     {
       "id": "REG-COV-0007",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "CT",
       "jurisdictionName": "Connecticut",
       "kind": "state",
@@ -1117,6 +1203,7 @@
     {
       "id": "REG-COV-0008",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "DE",
       "jurisdictionName": "Delaware",
       "kind": "state",
@@ -1131,6 +1218,7 @@
     {
       "id": "REG-COV-0009",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "DC",
       "jurisdictionName": "District of Columbia",
       "kind": "state",
@@ -1145,6 +1233,7 @@
     {
       "id": "REG-COV-0010",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "FL",
       "jurisdictionName": "Florida",
       "kind": "state",
@@ -1159,6 +1248,7 @@
     {
       "id": "REG-COV-0011",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "GA",
       "jurisdictionName": "Georgia",
       "kind": "state",
@@ -1173,6 +1263,7 @@
     {
       "id": "REG-COV-0012",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "HI",
       "jurisdictionName": "Hawaii",
       "kind": "state",
@@ -1187,6 +1278,7 @@
     {
       "id": "REG-COV-0013",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "ID",
       "jurisdictionName": "Idaho",
       "kind": "state",
@@ -1201,6 +1293,7 @@
     {
       "id": "REG-COV-0014",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "IL",
       "jurisdictionName": "Illinois",
       "kind": "state",
@@ -1215,6 +1308,7 @@
     {
       "id": "REG-COV-0015",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "IN",
       "jurisdictionName": "Indiana",
       "kind": "state",
@@ -1229,6 +1323,7 @@
     {
       "id": "REG-COV-0016",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "IA",
       "jurisdictionName": "Iowa",
       "kind": "state",
@@ -1243,6 +1338,7 @@
     {
       "id": "REG-COV-0017",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "KS",
       "jurisdictionName": "Kansas",
       "kind": "state",
@@ -1257,6 +1353,7 @@
     {
       "id": "REG-COV-0018",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "KY",
       "jurisdictionName": "Kentucky",
       "kind": "state",
@@ -1271,6 +1368,7 @@
     {
       "id": "REG-COV-0019",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "LA",
       "jurisdictionName": "Louisiana",
       "kind": "state",
@@ -1285,6 +1383,7 @@
     {
       "id": "REG-COV-0020",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "ME",
       "jurisdictionName": "Maine",
       "kind": "state",
@@ -1299,6 +1398,7 @@
     {
       "id": "REG-COV-0021",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MD",
       "jurisdictionName": "Maryland",
       "kind": "state",
@@ -1313,6 +1413,7 @@
     {
       "id": "REG-COV-0022",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MA",
       "jurisdictionName": "Massachusetts",
       "kind": "state",
@@ -1327,6 +1428,7 @@
     {
       "id": "REG-COV-0023",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MI",
       "jurisdictionName": "Michigan",
       "kind": "state",
@@ -1341,6 +1443,7 @@
     {
       "id": "REG-COV-0024",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MN",
       "jurisdictionName": "Minnesota",
       "kind": "state",
@@ -1355,6 +1458,7 @@
     {
       "id": "REG-COV-0025",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MS",
       "jurisdictionName": "Mississippi",
       "kind": "state",
@@ -1369,6 +1473,7 @@
     {
       "id": "REG-COV-0026",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MO",
       "jurisdictionName": "Missouri",
       "kind": "state",
@@ -1383,6 +1488,7 @@
     {
       "id": "REG-COV-0027",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "MT",
       "jurisdictionName": "Montana",
       "kind": "state",
@@ -1397,6 +1503,7 @@
     {
       "id": "REG-COV-0028",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NE",
       "jurisdictionName": "Nebraska",
       "kind": "state",
@@ -1411,6 +1518,7 @@
     {
       "id": "REG-COV-0029",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NV",
       "jurisdictionName": "Nevada",
       "kind": "state",
@@ -1425,6 +1533,7 @@
     {
       "id": "REG-COV-0030",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NH",
       "jurisdictionName": "New Hampshire",
       "kind": "state",
@@ -1439,6 +1548,7 @@
     {
       "id": "REG-COV-0031",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NJ",
       "jurisdictionName": "New Jersey",
       "kind": "state",
@@ -1453,6 +1563,7 @@
     {
       "id": "REG-COV-0032",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NM",
       "jurisdictionName": "New Mexico",
       "kind": "state",
@@ -1467,6 +1578,7 @@
     {
       "id": "REG-COV-0033",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NY",
       "jurisdictionName": "New York",
       "kind": "state",
@@ -1481,6 +1593,7 @@
     {
       "id": "REG-COV-0034",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "NC",
       "jurisdictionName": "North Carolina",
       "kind": "state",
@@ -1495,6 +1608,7 @@
     {
       "id": "REG-COV-0035",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "ND",
       "jurisdictionName": "North Dakota",
       "kind": "state",
@@ -1509,6 +1623,7 @@
     {
       "id": "REG-COV-0036",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "OH",
       "jurisdictionName": "Ohio",
       "kind": "state",
@@ -1523,6 +1638,7 @@
     {
       "id": "REG-COV-0037",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "OK",
       "jurisdictionName": "Oklahoma",
       "kind": "state",
@@ -1537,6 +1653,7 @@
     {
       "id": "REG-COV-0038",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "OR",
       "jurisdictionName": "Oregon",
       "kind": "state",
@@ -1551,6 +1668,7 @@
     {
       "id": "REG-COV-0039",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "PA",
       "jurisdictionName": "Pennsylvania",
       "kind": "state",
@@ -1565,6 +1683,7 @@
     {
       "id": "REG-COV-0040",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "RI",
       "jurisdictionName": "Rhode Island",
       "kind": "state",
@@ -1579,6 +1698,7 @@
     {
       "id": "REG-COV-0041",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "SC",
       "jurisdictionName": "South Carolina",
       "kind": "state",
@@ -1593,6 +1713,7 @@
     {
       "id": "REG-COV-0042",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "SD",
       "jurisdictionName": "South Dakota",
       "kind": "state",
@@ -1607,6 +1728,7 @@
     {
       "id": "REG-COV-0043",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "TN",
       "jurisdictionName": "Tennessee",
       "kind": "state",
@@ -1621,6 +1743,7 @@
     {
       "id": "REG-COV-0044",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "TX",
       "jurisdictionName": "Texas",
       "kind": "state",
@@ -1635,6 +1758,7 @@
     {
       "id": "REG-COV-0045",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "UT",
       "jurisdictionName": "Utah",
       "kind": "state",
@@ -1649,6 +1773,7 @@
     {
       "id": "REG-COV-0046",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "VT",
       "jurisdictionName": "Vermont",
       "kind": "state",
@@ -1663,6 +1788,7 @@
     {
       "id": "REG-COV-0047",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "VA",
       "jurisdictionName": "Virginia",
       "kind": "state",
@@ -1677,6 +1803,7 @@
     {
       "id": "REG-COV-0048",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "WA",
       "jurisdictionName": "Washington",
       "kind": "state",
@@ -1691,6 +1818,7 @@
     {
       "id": "REG-COV-0049",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "WV",
       "jurisdictionName": "West Virginia",
       "kind": "state",
@@ -1705,6 +1833,7 @@
     {
       "id": "REG-COV-0050",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "WI",
       "jurisdictionName": "Wisconsin",
       "kind": "state",
@@ -1719,6 +1848,7 @@
     {
       "id": "REG-COV-0051",
       "layer": "U.S. state/local",
+      "region": "",
       "jurisdiction": "WY",
       "jurisdictionName": "Wyoming",
       "kind": "state",
@@ -1733,6 +1863,7 @@
     {
       "id": "REG-COV-0052",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-GEN",
       "jurisdictionName": "Federal general (FTC / cross-cutting)",
       "kind": "federal",
@@ -1747,6 +1878,7 @@
     {
       "id": "REG-COV-0053",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-BANK",
       "jurisdictionName": "Banking",
       "kind": "federal",
@@ -1761,6 +1893,7 @@
     {
       "id": "REG-COV-0054",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-INS",
       "jurisdictionName": "Insurance",
       "kind": "federal",
@@ -1775,6 +1908,7 @@
     {
       "id": "REG-COV-0055",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-HLT",
       "jurisdictionName": "Healthcare",
       "kind": "federal",
@@ -1789,6 +1923,7 @@
     {
       "id": "REG-COV-0056",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-PAY",
       "jurisdictionName": "Payments / FinTech",
       "kind": "federal",
@@ -1803,6 +1938,7 @@
     {
       "id": "REG-COV-0057",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-SEC",
       "jurisdictionName": "Securities",
       "kind": "federal",
@@ -1817,6 +1953,7 @@
     {
       "id": "REG-COV-0058",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-TEL",
       "jurisdictionName": "Telecom",
       "kind": "federal",
@@ -1831,6 +1968,7 @@
     {
       "id": "REG-COV-0059",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-CI",
       "jurisdictionName": "Critical infrastructure",
       "kind": "federal",
@@ -1845,6 +1983,7 @@
     {
       "id": "REG-COV-0060",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-RET",
       "jurisdictionName": "Retail",
       "kind": "federal",
@@ -1859,6 +1998,7 @@
     {
       "id": "REG-COV-0061",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-TECH",
       "jurisdictionName": "Technology / SaaS",
       "kind": "federal",
@@ -1873,6 +2013,7 @@
     {
       "id": "REG-COV-0062",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-EMP",
       "jurisdictionName": "Employment / HR",
       "kind": "federal",
@@ -1887,6 +2028,7 @@
     {
       "id": "REG-COV-0063",
       "layer": "U.S. federal/industry",
+      "region": "",
       "jurisdiction": "US-FED-GOV",
       "jurisdictionName": "Federal government & contracting",
       "kind": "federal",
@@ -1901,6 +2043,7 @@
     {
       "id": "REG-COV-0064",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "EU",
       "jurisdictionName": "European Union (level)",
       "kind": "supranational",
@@ -1915,6 +2058,7 @@
     {
       "id": "REG-COV-0065",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-AT",
       "jurisdictionName": "Austria",
       "kind": "country",
@@ -1929,6 +2073,7 @@
     {
       "id": "REG-COV-0066",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-BE",
       "jurisdictionName": "Belgium",
       "kind": "country",
@@ -1943,6 +2088,7 @@
     {
       "id": "REG-COV-0067",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-BG",
       "jurisdictionName": "Bulgaria",
       "kind": "country",
@@ -1957,6 +2103,7 @@
     {
       "id": "REG-COV-0068",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-HR",
       "jurisdictionName": "Croatia",
       "kind": "country",
@@ -1971,6 +2118,7 @@
     {
       "id": "REG-COV-0069",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-CY",
       "jurisdictionName": "Cyprus",
       "kind": "country",
@@ -1985,6 +2133,7 @@
     {
       "id": "REG-COV-0070",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-CZ",
       "jurisdictionName": "Czechia",
       "kind": "country",
@@ -1999,6 +2148,7 @@
     {
       "id": "REG-COV-0071",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-DK",
       "jurisdictionName": "Denmark",
       "kind": "country",
@@ -2013,6 +2163,7 @@
     {
       "id": "REG-COV-0072",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-EE",
       "jurisdictionName": "Estonia",
       "kind": "country",
@@ -2027,6 +2178,7 @@
     {
       "id": "REG-COV-0073",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-FI",
       "jurisdictionName": "Finland",
       "kind": "country",
@@ -2041,6 +2193,7 @@
     {
       "id": "REG-COV-0074",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-FR",
       "jurisdictionName": "France",
       "kind": "country",
@@ -2055,6 +2208,7 @@
     {
       "id": "REG-COV-0075",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-DE",
       "jurisdictionName": "Germany",
       "kind": "country",
@@ -2069,6 +2223,7 @@
     {
       "id": "REG-COV-0076",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-GR",
       "jurisdictionName": "Greece",
       "kind": "country",
@@ -2083,6 +2238,7 @@
     {
       "id": "REG-COV-0077",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-HU",
       "jurisdictionName": "Hungary",
       "kind": "country",
@@ -2097,6 +2253,7 @@
     {
       "id": "REG-COV-0078",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-IE",
       "jurisdictionName": "Ireland",
       "kind": "country",
@@ -2111,6 +2268,7 @@
     {
       "id": "REG-COV-0079",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-IT",
       "jurisdictionName": "Italy",
       "kind": "country",
@@ -2125,6 +2283,7 @@
     {
       "id": "REG-COV-0080",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-LV",
       "jurisdictionName": "Latvia",
       "kind": "country",
@@ -2139,6 +2298,7 @@
     {
       "id": "REG-COV-0081",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-LT",
       "jurisdictionName": "Lithuania",
       "kind": "country",
@@ -2153,6 +2313,7 @@
     {
       "id": "REG-COV-0082",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-LU",
       "jurisdictionName": "Luxembourg",
       "kind": "country",
@@ -2167,6 +2328,7 @@
     {
       "id": "REG-COV-0083",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-MT",
       "jurisdictionName": "Malta",
       "kind": "country",
@@ -2181,6 +2343,7 @@
     {
       "id": "REG-COV-0084",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-NL",
       "jurisdictionName": "Netherlands",
       "kind": "country",
@@ -2195,6 +2358,7 @@
     {
       "id": "REG-COV-0085",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-PL",
       "jurisdictionName": "Poland",
       "kind": "country",
@@ -2209,6 +2373,7 @@
     {
       "id": "REG-COV-0086",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-PT",
       "jurisdictionName": "Portugal",
       "kind": "country",
@@ -2223,6 +2388,7 @@
     {
       "id": "REG-COV-0087",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-RO",
       "jurisdictionName": "Romania",
       "kind": "country",
@@ -2237,6 +2403,7 @@
     {
       "id": "REG-COV-0088",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-SK",
       "jurisdictionName": "Slovakia",
       "kind": "country",
@@ -2251,6 +2418,7 @@
     {
       "id": "REG-COV-0089",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-SI",
       "jurisdictionName": "Slovenia",
       "kind": "country",
@@ -2265,6 +2433,7 @@
     {
       "id": "REG-COV-0090",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-ES",
       "jurisdictionName": "Spain",
       "kind": "country",
@@ -2279,6 +2448,7 @@
     {
       "id": "REG-COV-0091",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-SE",
       "jurisdictionName": "Sweden",
       "kind": "country",
@@ -2293,6 +2463,7 @@
     {
       "id": "REG-COV-0092",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "UK",
       "jurisdictionName": "United Kingdom",
       "kind": "country",
@@ -2307,6 +2478,7 @@
     {
       "id": "REG-COV-0093",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-CH",
       "jurisdictionName": "Switzerland",
       "kind": "country",
@@ -2321,6 +2493,7 @@
     {
       "id": "REG-COV-0094",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-NO",
       "jurisdictionName": "Norway",
       "kind": "country",
@@ -2335,6 +2508,7 @@
     {
       "id": "REG-COV-0095",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-IS",
       "jurisdictionName": "Iceland",
       "kind": "country",
@@ -2349,6 +2523,7 @@
     {
       "id": "REG-COV-0096",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-LI",
       "jurisdictionName": "Liechtenstein",
       "kind": "country",
@@ -2363,6 +2538,7 @@
     {
       "id": "REG-COV-0097",
       "layer": "Global",
+      "region": "Europe",
       "jurisdiction": "G-TR",
       "jurisdictionName": "Türkiye",
       "kind": "country",
@@ -2377,6 +2553,7 @@
     {
       "id": "REG-COV-0098",
       "layer": "Global",
+      "region": "Canada",
       "jurisdiction": "CA-FED",
       "jurisdictionName": "Canada (federal)",
       "kind": "country",
@@ -2391,7 +2568,8 @@
     {
       "id": "REG-COV-0099",
       "layer": "Global",
-      "jurisdiction": "G-AB",
+      "region": "Canada",
+      "jurisdiction": "CA-AB",
       "jurisdictionName": "Alberta",
       "kind": "subnational",
       "required": "Yes",
@@ -2405,7 +2583,8 @@
     {
       "id": "REG-COV-0100",
       "layer": "Global",
-      "jurisdiction": "G-BC",
+      "region": "Canada",
+      "jurisdiction": "CA-BC",
       "jurisdictionName": "British Columbia",
       "kind": "subnational",
       "required": "Yes",
@@ -2419,7 +2598,8 @@
     {
       "id": "REG-COV-0101",
       "layer": "Global",
-      "jurisdiction": "G-MB",
+      "region": "Canada",
+      "jurisdiction": "CA-MB",
       "jurisdictionName": "Manitoba",
       "kind": "subnational",
       "required": "Yes",
@@ -2433,7 +2613,8 @@
     {
       "id": "REG-COV-0102",
       "layer": "Global",
-      "jurisdiction": "G-NB",
+      "region": "Canada",
+      "jurisdiction": "CA-NB",
       "jurisdictionName": "New Brunswick",
       "kind": "subnational",
       "required": "Yes",
@@ -2447,21 +2628,23 @@
     {
       "id": "REG-COV-0103",
       "layer": "Global",
-      "jurisdiction": "G-NL",
+      "region": "Canada",
+      "jurisdiction": "CA-NL",
       "jurisdictionName": "Newfoundland and Labrador",
       "kind": "subnational",
       "required": "Yes",
       "disposition": "Partial research",
-      "researchMethod": "EU AI Act applicability noted; national implementing measures not extracted",
+      "researchMethod": "Discovery scan only (NCSL/tracker as lead)",
       "instruments": "",
       "queries": "official gazette / regulator + regional tracker",
       "lastResearched": "2026-12-14",
-      "notes": "EU-level regulation applies directly; member-state implementation to be reviewed."
+      "notes": "In-scope activity identified during discovery; no provision-level extraction yet."
     },
     {
       "id": "REG-COV-0104",
       "layer": "Global",
-      "jurisdiction": "G-NS",
+      "region": "Canada",
+      "jurisdiction": "CA-NS",
       "jurisdictionName": "Nova Scotia",
       "kind": "subnational",
       "required": "Yes",
@@ -2475,7 +2658,8 @@
     {
       "id": "REG-COV-0105",
       "layer": "Global",
-      "jurisdiction": "G-NT",
+      "region": "Canada",
+      "jurisdiction": "CA-NT",
       "jurisdictionName": "Northwest Territories",
       "kind": "subnational",
       "required": "Yes",
@@ -2489,7 +2673,8 @@
     {
       "id": "REG-COV-0106",
       "layer": "Global",
-      "jurisdiction": "G-NU",
+      "region": "Canada",
+      "jurisdiction": "CA-NU",
       "jurisdictionName": "Nunavut",
       "kind": "subnational",
       "required": "Yes",
@@ -2503,7 +2688,8 @@
     {
       "id": "REG-COV-0107",
       "layer": "Global",
-      "jurisdiction": "G-ON",
+      "region": "Canada",
+      "jurisdiction": "CA-ON",
       "jurisdictionName": "Ontario",
       "kind": "subnational",
       "required": "Yes",
@@ -2517,7 +2703,8 @@
     {
       "id": "REG-COV-0108",
       "layer": "Global",
-      "jurisdiction": "G-PE",
+      "region": "Canada",
+      "jurisdiction": "CA-PE",
       "jurisdictionName": "Prince Edward Island",
       "kind": "subnational",
       "required": "Yes",
@@ -2531,7 +2718,8 @@
     {
       "id": "REG-COV-0109",
       "layer": "Global",
-      "jurisdiction": "G-QC",
+      "region": "Canada",
+      "jurisdiction": "CA-QC",
       "jurisdictionName": "Quebec",
       "kind": "subnational",
       "required": "Yes",
@@ -2545,21 +2733,23 @@
     {
       "id": "REG-COV-0110",
       "layer": "Global",
-      "jurisdiction": "G-SK",
+      "region": "Canada",
+      "jurisdiction": "CA-SK",
       "jurisdictionName": "Saskatchewan",
       "kind": "subnational",
       "required": "Yes",
       "disposition": "Partial research",
-      "researchMethod": "EU AI Act applicability noted; national implementing measures not extracted",
+      "researchMethod": "Discovery scan only (NCSL/tracker as lead)",
       "instruments": "",
       "queries": "official gazette / regulator + regional tracker",
       "lastResearched": "2026-12-14",
-      "notes": "EU-level regulation applies directly; member-state implementation to be reviewed."
+      "notes": "In-scope activity identified during discovery; no provision-level extraction yet."
     },
     {
       "id": "REG-COV-0111",
       "layer": "Global",
-      "jurisdiction": "G-YT",
+      "region": "Canada",
+      "jurisdiction": "CA-YT",
       "jurisdictionName": "Yukon",
       "kind": "subnational",
       "required": "Yes",
@@ -2573,6 +2763,7 @@
     {
       "id": "REG-COV-0112",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-AU",
       "jurisdictionName": "Australia",
       "kind": "country",
@@ -2587,6 +2778,7 @@
     {
       "id": "REG-COV-0113",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-CN",
       "jurisdictionName": "China",
       "kind": "country",
@@ -2601,6 +2793,7 @@
     {
       "id": "REG-COV-0114",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-IN",
       "jurisdictionName": "India",
       "kind": "country",
@@ -2615,6 +2808,7 @@
     {
       "id": "REG-COV-0115",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-ID",
       "jurisdictionName": "Indonesia",
       "kind": "country",
@@ -2629,6 +2823,7 @@
     {
       "id": "REG-COV-0116",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-JP",
       "jurisdictionName": "Japan",
       "kind": "country",
@@ -2643,6 +2838,7 @@
     {
       "id": "REG-COV-0117",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-MY",
       "jurisdictionName": "Malaysia",
       "kind": "country",
@@ -2657,6 +2853,7 @@
     {
       "id": "REG-COV-0118",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-NZ",
       "jurisdictionName": "New Zealand",
       "kind": "country",
@@ -2671,6 +2868,7 @@
     {
       "id": "REG-COV-0119",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-PH",
       "jurisdictionName": "Philippines",
       "kind": "country",
@@ -2685,6 +2883,7 @@
     {
       "id": "REG-COV-0120",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-SG",
       "jurisdictionName": "Singapore",
       "kind": "country",
@@ -2699,6 +2898,7 @@
     {
       "id": "REG-COV-0121",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-KR",
       "jurisdictionName": "South Korea",
       "kind": "country",
@@ -2713,6 +2913,7 @@
     {
       "id": "REG-COV-0122",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-TW",
       "jurisdictionName": "Taiwan",
       "kind": "country",
@@ -2727,6 +2928,7 @@
     {
       "id": "REG-COV-0123",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-TH",
       "jurisdictionName": "Thailand",
       "kind": "country",
@@ -2741,6 +2943,7 @@
     {
       "id": "REG-COV-0124",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-VN",
       "jurisdictionName": "Vietnam",
       "kind": "country",
@@ -2755,6 +2958,7 @@
     {
       "id": "REG-COV-0125",
       "layer": "Global",
+      "region": "Asia-Pacific",
       "jurisdiction": "G-HK",
       "jurisdictionName": "Hong Kong",
       "kind": "country",
@@ -2769,6 +2973,7 @@
     {
       "id": "REG-COV-0126",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-AR",
       "jurisdictionName": "Argentina",
       "kind": "country",
@@ -2783,6 +2988,7 @@
     {
       "id": "REG-COV-0127",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-BR",
       "jurisdictionName": "Brazil",
       "kind": "country",
@@ -2797,6 +3003,7 @@
     {
       "id": "REG-COV-0128",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-CL",
       "jurisdictionName": "Chile",
       "kind": "country",
@@ -2811,6 +3018,7 @@
     {
       "id": "REG-COV-0129",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-CO",
       "jurisdictionName": "Colombia",
       "kind": "country",
@@ -2825,6 +3033,7 @@
     {
       "id": "REG-COV-0130",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-CR",
       "jurisdictionName": "Costa Rica",
       "kind": "country",
@@ -2839,6 +3048,7 @@
     {
       "id": "REG-COV-0131",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-MX",
       "jurisdictionName": "Mexico",
       "kind": "country",
@@ -2853,6 +3063,7 @@
     {
       "id": "REG-COV-0132",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-PA",
       "jurisdictionName": "Panama",
       "kind": "country",
@@ -2867,6 +3078,7 @@
     {
       "id": "REG-COV-0133",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-PE",
       "jurisdictionName": "Peru",
       "kind": "country",
@@ -2881,6 +3093,7 @@
     {
       "id": "REG-COV-0134",
       "layer": "Global",
+      "region": "Latin America",
       "jurisdiction": "G-UY",
       "jurisdictionName": "Uruguay",
       "kind": "country",
@@ -2895,6 +3108,7 @@
     {
       "id": "REG-COV-0135",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-IL",
       "jurisdictionName": "Israel",
       "kind": "country",
@@ -2909,6 +3123,7 @@
     {
       "id": "REG-COV-0136",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-SA",
       "jurisdictionName": "Saudi Arabia",
       "kind": "country",
@@ -2923,6 +3138,7 @@
     {
       "id": "REG-COV-0137",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-AE",
       "jurisdictionName": "United Arab Emirates",
       "kind": "country",
@@ -2937,6 +3153,7 @@
     {
       "id": "REG-COV-0138",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-QA",
       "jurisdictionName": "Qatar",
       "kind": "country",
@@ -2951,6 +3168,7 @@
     {
       "id": "REG-COV-0139",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-ZA",
       "jurisdictionName": "South Africa",
       "kind": "country",
@@ -2965,6 +3183,7 @@
     {
       "id": "REG-COV-0140",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-NG",
       "jurisdictionName": "Nigeria",
       "kind": "country",
@@ -2979,6 +3198,7 @@
     {
       "id": "REG-COV-0141",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-KE",
       "jurisdictionName": "Kenya",
       "kind": "country",
@@ -2993,6 +3213,7 @@
     {
       "id": "REG-COV-0142",
       "layer": "Global",
+      "region": "Middle East & Africa",
       "jurisdiction": "G-EG",
       "jurisdictionName": "Egypt",
       "kind": "country",
@@ -3476,7 +3697,7 @@
     },
     {
       "id": "REG-CA-QC-LAW-0001",
-      "jurisdiction": "G-QC",
+      "jurisdiction": "CA-QC",
       "title": "Quebec Law 25 privacy modernisation",
       "shortName": "Quebec Law 25",
       "type": "Statute",

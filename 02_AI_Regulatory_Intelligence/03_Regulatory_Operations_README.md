@@ -15,7 +15,7 @@ It is a **research accelerator and illustrative portfolio artifact** — not leg
 
 | File | Purpose |
 |---|---|
-| `01_AI_Regulatory_Intelligence_Register.xlsx` | Flagship workbook (~14 sheets; macro-free .xlsx) |
+| `01_AI_Regulatory_Intelligence_Register.xlsx` | Flagship workbook (14 sheets; macro-free .xlsx) |
 | `02_Executive_Regulatory_Roadmap.pdf` | 5–8 page hiring-manager briefing |
 | `03_Regulatory_Operations_README.md` | This document |
 | `04_Data_Dictionary.csv` | Field definitions and enums |
@@ -77,3 +77,10 @@ No macros, no external data calls, no internet-dependent formulas. The published
 ## 8. Rollback
 
 Baseline tag: `pre-workstream-02-2026-12-14` at `ba65804`. Publication is a merge to `main`; one `git revert` of the publication commit restores the pre-publication site in ~5–10 minutes. See the plan §7 for the full table.
+
+## 9. Revision 6 — viewer and data fix (2026-12-15)
+
+- The public workbook is now a **tabbed, spreadsheet-style viewer** that mirrors the 14 `.xlsx` tabs, with search and filters. It remains view-only; the `.xlsx`, PDF and CSVs are private owner artifacts.
+- Canadian subnational jurisdiction IDs moved to the `CA-*` namespace to remove three collisions with country codes (`CA-NL`, `CA-SK`, `CA-PE`; Quebec is `CA-QC`). The canonical data, snapshot, workbook and PDF were regenerated.
+- The `03 Federal & Sector` view merges coverage views with sector-linked obligations, so it carries policy content as well as dispositions.
+- Verification: 0 duplicate jurisdiction IDs; 14 viewer tabs; 0 public download links or downloadable assets.

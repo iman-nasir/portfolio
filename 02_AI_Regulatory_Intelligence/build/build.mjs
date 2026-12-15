@@ -16,20 +16,20 @@ fs.mkdirSync(path.join(ROOT, 'qa_evidence'), { recursive: true });
 // ---------- Jurisdictions & coverage ----------
 const FOUND_US = new Set(['CA','CO','IL','NY','TX','UT','VA']);
 const FOUND_FED = new Set(['US-FED-GEN','US-FED-HLT','US-FED-EMP']);
-const FOUND_GLOBAL = new Set(['EU','UK','CA-FED','G-QC','G-CN','G-JP','G-KR','G-SG','G-AU','G-IN','G-BR']);
+const FOUND_GLOBAL = new Set(['EU','UK','CA-FED','CA-QC','G-CN','G-JP','G-KR','G-SG','G-AU','G-IN','G-BR']);
 const NOT_STARTED = new Set(['G-CH','G-NO','G-IS','G-LI','G-TR','G-IL','G-SA','G-AE','G-QA','G-ZA','G-NG','G-KE','G-EG']);
 
 const jurisdictions = [];
 for (const [code, name] of D.US_STATES) jurisdictions.push({ id: code, name, layer: 'U.S. state/local', kind: 'state', required: true });
 for (const [id, name] of D.FEDERAL_VIEWS) jurisdictions.push({ id, name, layer: 'U.S. federal/industry', kind: 'federal', required: true });
-jurisdictions.push({ id: 'EU', name: 'European Union (level)', layer: 'Global', kind: 'supranational', required: true });
-for (const [code, name] of D.EU_MEMBERS) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', required: true });
-for (const [code, name] of [['UK','United Kingdom'],['CH','Switzerland'],['NO','Norway'],['IS','Iceland'],['LI','Liechtenstein'],['TR','Türkiye']]) jurisdictions.push({ id: code === 'UK' ? 'UK' : `G-${code}`, name, layer: 'Global', kind: 'country', required: true });
-jurisdictions.push({ id: 'CA-FED', name: 'Canada (federal)', layer: 'Global', kind: 'country', required: true });
-for (const [code, name] of D.CANADA_PROVINCES) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'subnational', required: true });
-for (const [code, name] of D.APAC) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', required: true });
-for (const [code, name] of D.LATAM) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', required: true });
-for (const [code, name] of D.MEA) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', required: true });
+jurisdictions.push({ id: 'EU', name: 'European Union (level)', layer: 'Global', kind: 'supranational', region: 'Europe', required: true });
+for (const [code, name] of D.EU_MEMBERS) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', region: 'Europe', required: true });
+for (const [code, name] of [['UK','United Kingdom'],['CH','Switzerland'],['NO','Norway'],['IS','Iceland'],['LI','Liechtenstein'],['TR','Türkiye']]) jurisdictions.push({ id: code === 'UK' ? 'UK' : `G-${code}`, name, layer: 'Global', kind: 'country', region: 'Europe', required: true });
+jurisdictions.push({ id: 'CA-FED', name: 'Canada (federal)', layer: 'Global', kind: 'country', region: 'Canada', required: true });
+for (const [code, name] of D.CANADA_PROVINCES) jurisdictions.push({ id: `CA-${code}`, name, layer: 'Global', kind: 'subnational', region: 'Canada', required: true });
+for (const [code, name] of D.APAC) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', region: 'Asia-Pacific', required: true });
+for (const [code, name] of D.LATAM) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', region: 'Latin America', required: true });
+for (const [code, name] of D.MEA) jurisdictions.push({ id: `G-${code}`, name, layer: 'Global', kind: 'country', region: 'Middle East & Africa', required: true });
 
 const instrumentsByJur = {};
 for (const i of D.INSTRUMENTS) (instrumentsByJur[i[1]] ??= []).push(i[0]);
@@ -59,6 +59,7 @@ const coverage = jurisdictions.map((j) => {
   return {
     id: `REG-COV-${String(covSeq).padStart(4, '0')}`,
     layer: j.layer,
+    region: j.region || '',
     jurisdiction: j.id,
     jurisdictionName: j.name,
     kind: j.kind,
@@ -117,7 +118,7 @@ const demoProfileRows = D.DEMO_PROFILES.map((p) => ({ id: p[0], name: p[1], desc
 const demoAppRows = D.DEMO_APPLICABILITY.map((a) => ({ id: a[0], profileId: a[1], instrumentId: a[2], decision: a[3], rationale: a[4], confidence: a[5], mode: 'DEMO' }));
 const demoActRows = D.DEMO_ACTIONS.map((a) => ({ id: a[0], profileId: a[1], action: a[2], category: a[3], owner: a[4], dueDate: a[5], status: a[6], evidence: a[7], mode: 'DEMO' }));
 const sectorLinkRows = D.OBLIGATION_SECTOR_LINKS.map((l, i) => ({ id: `REG-OSL-${String(i + 1).padStart(4, '0')}`, obligationId: l[0], sector: l[1] }));
-const covRows = coverage.map((c) => ({ id: c.id, layer: c.layer, jurisdiction: c.jurisdiction, jurisdictionName: c.jurisdictionName, kind: c.kind, required: c.required, disposition: c.disposition, researchMethod: c.researchMethod, instruments: c.instruments, queries: c.queries, lastResearched: c.lastResearched, notes: c.notes }));
+const covRows = coverage.map((c) => ({ id: c.id, layer: c.layer, region: c.region, jurisdiction: c.jurisdiction, jurisdictionName: c.jurisdictionName, kind: c.kind, required: c.required, disposition: c.disposition, researchMethod: c.researchMethod, instruments: c.instruments, queries: c.queries, lastResearched: c.lastResearched, notes: c.notes }));
 
 writeCsv('jurisdictions.csv', jurisdictions.map((j) => ({ id: j.id, name: j.name, layer: j.layer, kind: j.kind, required: j.required })));
 writeCsv('instruments.csv', instrumentRows);
@@ -283,7 +284,7 @@ addSheet('03 Federal & Sector', [
 const GLOBAL_REGIONS = [
   ['Europe', new Set(['EU', ...D.EU_MEMBERS.map(([c]) => `G-${c}`), 'UK', 'G-CH', 'G-NO', 'G-IS', 'G-LI', 'G-TR'])],
   ['Asia-Pacific', new Set(D.APAC.map(([c]) => `G-${c}`))],
-  ['Canada', new Set(['CA-FED', ...D.CANADA_PROVINCES.map(([c]) => `G-${c}`)])],
+  ['Canada', new Set(['CA-FED', ...D.CANADA_PROVINCES.map(([c]) => `CA-${c}`)])],
   ['Latin America', new Set(D.LATAM.map(([c]) => `G-${c}`))],
   ['Middle East & Africa', new Set(D.MEA.map(([c]) => `G-${c}`))],
 ];

@@ -1,177 +1,725 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import snapshot from '../../../../data/regulatory-snapshot.json';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const c = snapshot.counts;
 const states = snapshot.coverage.filter((x) => x.layer === 'U.S. state/local');
 const federal = snapshot.coverage.filter((x) => x.layer === 'U.S. federal/industry');
-const global = snapshot.coverage.filter((x) => x.layer === 'Global');
+const globalCov = snapshot.coverage.filter((x) => x.layer === 'Global');
 const obl = snapshot.obligations;
+const instruments = snapshot.instruments;
+const instrumentsById = Object.fromEntries(instruments.map((i) => [i.id, i]));
 const watch = snapshot.watchlist;
 const sources = snapshot.sources;
-const instrumentsById = Object.fromEntries(snapshot.instruments.map((i) => [i.id, i]));
-const statuses = [...new Set(obl.map((o) => o.status))];
-const roles = [...new Set(obl.map((o) => o.role.split('; ')[0]))];
+const changeLog = snapshot.changeLog;
+const demo = snapshot.demo;
+const statuses = [...new Set(obl.map((o) => o.status))].sort();
+const roles = [...new Set(obl.flatMap((o) => o.role.split('; ')))].sort();
+const regions = [...new Set(globalCov.map((x) => x.region).filter(Boolean))];
+const layers = [...new Set(snapshot.coverage.map((x) => x.layer))];
+const dispositions = [...new Set(snapshot.coverage.map((x) => x.disposition))];
+
+const fedSector = (r) => (r.jurisdiction === 'US-FED-GEN' ? 'Federal (general)' : r.jurisdictionName);
+const cap = (s) => s.replace(/^\w/, (m) => m.toUpperCase());
+const federalRows = [
+  ...federal.map((r) => ({
+    sector: fedSector(r), recordType: 'Coverage', id: r.id, view: r.jurisdictionName,
+    detail: r.instruments || '—', role: '', status: r.disposition, effective: '', method: r.researchMethod,
+  })),
+  ...snapshot.sectorLinks.map((l) => {
+    const o = obl.find((x) => x.id === l.obligationId);
+    return {
+      sector: cap(l.sector), recordType: 'Obligation', id: o.id, view: o.provision,
+      detail: o.obligation, role: o.role, status: o.status, effective: o.effectiveDate, method: o.evidenceNeeded,
+    };
+  }),
+];
+const federalSectors = [...new Set(federalRows.map((r) => r.sector))].sort();
+const badgeClass = (d) => (d.startsWith('Verified') ? 'ok' : d === 'Not started' ? 'gap' : 'part');
+
+const demoRows = [
+  ...demo.applicability.map((a) => ({
+    type: 'Applicability', id: a.id, profile: a.profileId,
+    item: instrumentsById[a.instrumentId]?.shortName || a.instrumentId,
+    detail: a.decision, extra: a.rationale, owner: a.confidence,
+    due: '', status: '', evidence: '', mode: a.mode,
+  })),
+  ...demo.actions.map((a) => ({
+    type: 'Action', id: a.id, profile: a.profileId,
+    item: a.action, detail: a.category, extra: '',
+    owner: a.owner, due: a.dueDate, status: a.status, evidence: a.evidence, mode: a.mode,
+  })),
+];
+
+const tabGuide = [
+  ['00 Start Here', 'What the register is, how to read it, and where to go next.'],
+  ['01 Dashboard', 'Counts, release classification and coverage dispositions at a glance.'],
+  ['02 US States', 'All 50 states + D.C. as filterable rows with a stated research disposition.'],
+  ['03 Federal & Sector', 'Federal general plus 11 industry views, filterable by sector.'],
+  ['04 Global', '79 global records across five regions, filterable by region.'],
+  ['05 Watch & Calendar', 'Bills, rulemakings, litigation and upcoming dates.'],
+  ['06 Instruments', 'The canonical law records — one row per instrument.'],
+  ['07 Obligations', 'Provision-level duties with role, status, date and evidence needed.'],
+  ['08 Coverage Log', 'The evidence behind the completeness panel.'],
+  ['09 Demo Profiles', 'Three clearly fictional example organisations.'],
+  ['10 Applicability & Actions', 'DEMO screening decisions and example actions.'],
+  ['11 Sources', 'Official sources and discovery leads, with access dates.'],
+  ['12 Change Log & Decisions', 'What changed and why, plus the build decisions.'],
+  ['13 Reference', 'Config, field definitions and the ID scheme.'],
+];
+
+const refConfig = [
+  ['As-of date', snapshot.asOf],
+  ['Release classification', snapshot.releaseClass],
+  ['Workbook tabs', '14 — this page mirrors the .xlsx tab structure'],
+  ['Date format', 'ISO 8601 (YYYY-MM-DD) with a date-precision field'],
+  ['ID scheme', 'REG-JUR / LAW / OBL / SRC / WATCH / APP / ACT / CHG / COV'],
+  ['Demo mode', 'DEMO rows carry mode=DEMO and are excluded from operational reporting'],
+  ['Publication', 'View-only HTML. The .xlsx, PDF and CSVs are private owner artifacts.'],
+];
+const refFields = [
+  ['status', 'Instrument lifecycle (in force, enacted, repealed).'],
+  ['legalForce', 'Binding / non-binding / promotional — separate from status.'],
+  ['operativeStatus', 'Whether the provision is operative, future or superseded.'],
+  ['disposition', 'Verified found / partial research / not started / blocked — never implies clear.'],
+  ['effectiveDate', 'Start date, paired with datePrecision (day / month / year / TBD).'],
+  ['evidenceNeeded', 'The artifact that demonstrates compliance.'],
+];
 ---
-<Base title="Workbook views — AI Regulatory Intelligence" description="Read-only browser views of the AI regulatory intelligence workbook: dashboard, coverage, obligations, forward calendar and sources." path={`${base}/work/ai-regulatory-intelligence/workbook/`}>
-  <p class="kicker">Workbook views</p>
-  <h1>AI regulatory register — read-only views</h1>
-  <p class="lead">The canonical regulatory dataset, rendered as read-only views for a browser and a phone. Research cutoff {snapshot.asOf} · <strong>{snapshot.releaseClass}</strong>.</p>
-  <p class="back"><a href={`${base}/work/ai-regulatory-intelligence/`}>← Workstream overview</a> · View-only: no files are available for download.</p>
 
-  <nav class="toc" aria-label="Sections">
-    <a href="#dashboard">Dashboard</a><a href="#states">U.S. states</a><a href="#federal">Federal &amp; sector</a>
-    <a href="#global">Global</a><a href="#obligations">Obligations</a><a href="#calendar">Forward calendar</a>
-    <a href="#coverage">Coverage log</a><a href="#sources">Sources</a>
-  </nav>
+<Base
+  title="Workbook — AI Regulatory Intelligence"
+  description="Read-only, spreadsheet-style views of the AI regulatory intelligence workbook: dashboard, states, federal & sector, global, obligations, forward calendar, coverage log and sources."
+  path={`${base}/work/ai-regulatory-intelligence/workbook/`}
+>
+  <p class="kicker">Workbook · view-only</p>
+  <h1>AI regulatory register — workbook</h1>
+  <p class="lead">
+    The same 14 tabs as the editable workbook, rendered as read-only spreadsheets in your browser.
+    Research cutoff {snapshot.asOf} · <strong>{snapshot.releaseClass}</strong>.
+  </p>
+  <p class="back"><a href={`${base}/work/ai-regulatory-intelligence/`}>← Workstream overview</a> · View-only: no files are served for download.</p>
 
-  <section id="dashboard">
-    <h2>Dashboard</h2>
-    <div class="kpis">
-      <div class="kpi"><span class="n">{c.required}</span><span class="l">required coverage records</span></div>
-      <div class="kpi"><span class="n">{c.found}</span><span class="l">verified instruments found</span></div>
-      <div class="kpi"><span class="n">{c.partial}</span><span class="l">partial research</span></div>
-      <div class="kpi"><span class="n">{c.notStarted}</span><span class="l">not started</span></div>
-      <div class="kpi"><span class="n">{c.instruments}</span><span class="l">instruments</span></div>
-      <div class="kpi"><span class="n">{c.obligations}</span><span class="l">obligations</span></div>
+  <div class="callout guide">
+    <p><strong>How to use this page.</strong> Pick a tab below, then use the search box (and any filters) on that tab. The tab names match the workbook tabs in the private <code>.xlsx</code>, so a row here is the same row there. If you write policy, start with <a href="#obligations">07 Obligations</a>; if you have 60 seconds, start with <a href="#start">00 Start Here</a> or <a href="#dashboard">01 Dashboard</a>.</p>
+  </div>
+
+  <div class="workbook">
+    <div class="tabs" role="tablist" aria-label="Workbook tabs">
+      <button class="tab" role="tab" id="tab-start" aria-controls="panel-start" aria-selected="true" data-tab="start">00 Start Here</button>
+      <button class="tab" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="false" tabindex="-1" data-tab="dashboard">01 Dashboard</button>
+      <button class="tab" role="tab" id="tab-states" aria-controls="panel-states" aria-selected="false" tabindex="-1" data-tab="states">02 US States</button>
+      <button class="tab" role="tab" id="tab-federal" aria-controls="panel-federal" aria-selected="false" tabindex="-1" data-tab="federal">03 Federal &amp; Sector</button>
+      <button class="tab" role="tab" id="tab-global" aria-controls="panel-global" aria-selected="false" tabindex="-1" data-tab="global">04 Global</button>
+      <button class="tab" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1" data-tab="calendar">05 Watch &amp; Calendar</button>
+      <button class="tab" role="tab" id="tab-instruments" aria-controls="panel-instruments" aria-selected="false" tabindex="-1" data-tab="instruments">06 Instruments</button>
+      <button class="tab" role="tab" id="tab-obligations" aria-controls="panel-obligations" aria-selected="false" tabindex="-1" data-tab="obligations">07 Obligations</button>
+      <button class="tab" role="tab" id="tab-coverage" aria-controls="panel-coverage" aria-selected="false" tabindex="-1" data-tab="coverage">08 Coverage Log</button>
+      <button class="tab" role="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="false" tabindex="-1" data-tab="demo">09 Demo Profiles</button>
+      <button class="tab" role="tab" id="tab-applicability" aria-controls="panel-applicability" aria-selected="false" tabindex="-1" data-tab="applicability">10 Applicability &amp; Actions</button>
+      <button class="tab" role="tab" id="tab-sources" aria-controls="panel-sources" aria-selected="false" tabindex="-1" data-tab="sources">11 Sources</button>
+      <button class="tab" role="tab" id="tab-change" aria-controls="panel-change" aria-selected="false" tabindex="-1" data-tab="change">12 Change Log &amp; Decisions</button>
+      <button class="tab" role="tab" id="tab-reference" aria-controls="panel-reference" aria-selected="false" tabindex="-1" data-tab="reference">13 Reference</button>
     </div>
-    <div class="callout"><p>{snapshot.releaseNote}</p></div>
-  </section>
 
-  <section id="states">
-    <h2>U.S. states and D.C.</h2>
-    <p class="note">51 required records. Dispositions are explicit; “partial research” means discovery only, and “not started” is a visible gap.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
-      <tbody>{states.map((s) => (
-        <tr><td>{s.jurisdictionName} <span class="code">{s.jurisdiction}</span></td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+    <section class="panel" id="panel-start" role="tabpanel" aria-labelledby="tab-start">
+      <h2>00 Start Here</h2>
+      <div class="paths">
+        <div class="path">
+          <p class="eyebrow">60-second review</p>
+          <h3>Recruiters &amp; hiring managers</h3>
+          <p>Read the explainer, then check the <a href="#dashboard">dashboard</a> and the <a href="#coverage">coverage log</a>. The log shows what was researched and what was not — no jurisdiction is implied clear just because nothing was found.</p>
+          <p><a href="#dashboard">Go to the dashboard →</a></p>
+        </div>
+        <div class="path">
+          <p class="eyebrow">Policy &amp; compliance work</p>
+          <h3>Policy writers</h3>
+          <p>Open <a href="#obligations">07 Obligations</a>, filter by role or status, read the provision and the evidence needed, then use the <a href="#calendar">forward calendar</a> to plan dates. Each row links back to an official source in <a href="#sources">11 Sources</a>.</p>
+          <p><a href="#obligations">Go to obligations →</a></p>
+        </div>
+      </div>
 
-  <section id="federal">
-    <h2>U.S. federal and sector views</h2>
-    <div class="table-scroll"><table>
-      <thead><tr><th>View</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
-      <tbody>{federal.map((s) => (
-        <tr><td>{s.jurisdictionName}</td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+      <h3>What this is, in one paragraph</h3>
+      <p><strong>What this is.</strong> A working AI regulatory register: a filterable, source-linked map of what AI law requires, where, for whom, for which uses, from what date, and what to do about it.</p>
+      <p><strong>The problem it solves.</strong> AI requirements are scattered across 50 states and D.C., a dozen federal regulators and dozens of countries, each with different roles, triggers, thresholds and start dates. Teams therefore either collect laws they cannot act on, or miss a duty buried in an amendment, a commencement order or a sector rule. A static law list makes that worse because it hides its own gaps.</p>
+      <p><strong>How it works.</strong> Four research layers — U.S. state and local, U.S. federal and industry, global, and emerging legislation — feed <strong>one canonical dataset</strong>. Every required jurisdiction gets a coverage record with a real search trail and an explicit disposition, so a gap is visible instead of silently absent. Every obligation is paraphrased at provision level and linked to the official text, with status, legal force, role, trigger, date and evidence kept as separate fields. The dashboard, forward calendar and applicability screening then turn the register into named actions with owners and evidence.</p>
 
-  <section id="global">
-    <h2>Global coverage</h2>
-    <p class="note">EU-level instruments apply directly across member states; national implementing measures are a separate research step and are shown as partial.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
-      <tbody>{global.map((s) => (
-        <tr><td>{s.jurisdictionName} <span class="code">{s.jurisdiction}</span></td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+      <h3>How to read a row</h3>
+      <ol>
+        <li><strong>Find the jurisdiction or obligation</strong> using the search box on the relevant tab.</li>
+        <li><strong>Read the status separately from the date:</strong> “operative”, “future” and “superseded” are different from “binding” and “non-binding”.</li>
+        <li><strong>Follow the evidence column</strong> to see what a policy should produce: a risk analysis, a notice, a bias audit, a training record.</li>
+        <li><strong>Check the coverage log</strong> before treating a jurisdiction as clear; it records the disposition, not just a blank cell.</li>
+      </ol>
 
-  <section id="obligations">
-    <h2>Obligations</h2>
-    <p class="note">Provision-level paraphrases linked to official text. Filter by text, status or role.</p>
-    <div class="filters">
-      <input id="q" type="search" placeholder="Filter obligations…" aria-label="Filter obligations" />
-      <select id="f-status" aria-label="Filter by status"><option value="">All statuses</option>{statuses.map((s) => <option>{s}</option>)}</select>
-      <select id="f-role" aria-label="Filter by role"><option value="">All roles</option>{roles.map((r) => <option>{r}</option>)}</select>
-    </div>
-    <div class="table-scroll"><table id="obl-table">
-      <thead><tr><th>ID</th><th>Instrument</th><th>Provision</th><th>Obligation</th><th>Role</th><th>Status</th><th>Effective</th><th>Evidence</th></tr></thead>
-      <tbody>{obl.map((o) => (
-        <tr data-status={o.status} data-role={o.role.split('; ')[0]}>
-          <td class="code">{o.id}</td>
-          <td>{instrumentsById[o.instrumentId]?.shortName || o.instrumentId}</td>
-          <td>{o.provision}</td>
-          <td>{o.obligation}</td>
-          <td>{o.role}</td>
-          <td><span class={`badge ${o.status === 'Operative' ? 'ok' : 'part'}`}>{o.status}</span></td>
-          <td class="nowrap">{o.effectiveDate}</td>
-          <td class="muted">{o.evidenceNeeded}</td>
-        </tr>
-      ))}</tbody>
-    </table></div>
-    <p id="obl-empty" class="note" hidden>No obligations match the filters.</p>
-  </section>
+      <h3>What each tab holds</h3>
+      <div class="sheet-scroll">
+        <table class="sheet">
+          <thead><tr><th class="rn">#</th><th>Tab</th><th>Purpose</th></tr></thead>
+          <tbody>
+            {tabGuide.map(([tab, purpose], i) => (
+              <tr><td class="rn">{i + 1}</td><td class="nowrap">{tab}</td><td>{purpose}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-  <section id="calendar">
-    <h2>Forward calendar</h2>
-    <div class="table-scroll"><table>
-      <thead><tr><th>Date</th><th>Jurisdiction</th><th>Item</th><th>Stage</th><th>Next event</th></tr></thead>
-      <tbody>{watch.map((w) => (
-        <tr><td class="nowrap">{w.nextEventDate}</td><td>{w.jurisdiction}</td><td>{w.item}</td><td>{w.stage}</td><td class="muted">{w.nextEvent}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+      <div class="callout warn">
+        <p><strong>Disclosure.</strong> This is a research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional. The release is {snapshot.releaseClass.toLowerCase()}; gaps are shown, not hidden.</p>
+      </div>
+    </section>
 
-  <section id="coverage">
-    <h2>Coverage log</h2>
-    <p class="note">Every required jurisdiction, its disposition, research method and instruments. This is the evidence behind the completeness panel.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th>ID</th><th>Layer</th><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th><th>Last researched</th></tr></thead>
-      <tbody>{snapshot.coverage.map((s) => (
-        <tr><td class="code">{s.id}</td><td>{s.layer}</td><td>{s.jurisdictionName}</td><td><span class={`badge ${s.disposition.startsWith('Verified') ? 'ok' : s.disposition === 'Not started' ? 'gap' : 'part'}`}>{s.disposition}</span></td><td>{s.instruments || '—'}</td><td class="muted">{s.researchMethod}</td><td class="nowrap">{s.lastResearched || '—'}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+    <section class="panel" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+      <h2>01 Dashboard</h2>
+      <p class="note">Counts are computed from the canonical dataset at build time. Research cutoff {snapshot.asOf}.</p>
+      <div class="kpis">
+        <div class="kpi"><span class="n">{c.required}</span><span class="l">required coverage records</span></div>
+        <div class="kpi"><span class="n">{c.found}</span><span class="l">verified instruments found</span></div>
+        <div class="kpi"><span class="n">{c.partial}</span><span class="l">partial research</span></div>
+        <div class="kpi"><span class="n">{c.notStarted}</span><span class="l">not started</span></div>
+        <div class="kpi"><span class="n">{c.instruments}</span><span class="l">instruments</span></div>
+        <div class="kpi"><span class="n">{c.obligations}</span><span class="l">obligations</span></div>
+      </div>
+      <div class="callout"><p>{snapshot.releaseNote}</p></div>
+      <h3>Coverage dispositions</h3>
+      <div class="sheet-scroll">
+        <table class="sheet">
+          <thead><tr><th class="rn">#</th><th>Disposition</th><th>Count</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td class="rn">1</td><td>Verified in-scope instruments found</td><td>{c.found}</td><td>Research found an in-scope instrument and it is recorded.</td></tr>
+            <tr><td class="rn">2</td><td>Partial research</td><td>{c.partial}</td><td>Discovery or applicability noted; provision-level extraction is not complete.</td></tr>
+            <tr><td class="rn">3</td><td>Not started</td><td>{c.notStarted}</td><td>A visible gap. Not assessed and not implied clear.</td></tr>
+            <tr><td class="rn">4</td><td>Blocked</td><td>{c.blocked}</td><td>Source inaccessible. None in this release.</td></tr>
+            <tr><td class="rn">5</td><td>Screened, none found</td><td>{c.none}</td><td>Searched within the stated scope; no in-scope instrument found.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <section id="sources">
-    <h2>Source register</h2>
-    <p class="note">Official sources are preferred. Trackers are discovery leads only and never sole proof of a duty.</p>
-    <div class="table-scroll"><table>
-      <thead><tr><th>ID</th><th>Source</th><th>Publisher</th><th>Type</th><th>Accessed</th></tr></thead>
-      <tbody>{sources.map((s) => (
-        <tr><td class="code">{s.id}</td><td><a href={s.url} rel="noopener">{s.title}</a></td><td>{s.publisher}</td><td>{s.sourceType}</td><td class="nowrap">{s.accessed}</td></tr>
-      ))}</tbody>
-    </table></div>
-  </section>
+    <section class="panel" id="panel-states" role="tabpanel" aria-labelledby="tab-states" hidden>
+      <h2>02 US States</h2>
+      <p class="note">All 50 states and D.C. as filterable rows. “Partial research” means discovery only; “not started” is a visible gap.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search states…" aria-label="Search US states" />
+        <select data-filter="disposition" aria-label="Filter by disposition">
+          <option value="">All dispositions</option>
+          {dispositions.map((d) => <option value={d}>{d}</option>)}
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
+          <tbody>
+            {states.map((s, i) => (
+              <tr data-disposition={s.disposition}>
+                <td class="rn">{i + 1}</td>
+                <td>{s.jurisdictionName} <span class="code">{s.jurisdiction}</span></td>
+                <td><span class={`badge ${badgeClass(s.disposition)}`}>{s.disposition}</span></td>
+                <td class="muted">{s.instruments || '—'}</td>
+                <td class="muted">{s.researchMethod}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-federal" role="tabpanel" aria-labelledby="tab-federal" hidden>
+      <h2>03 Federal &amp; Sector</h2>
+      <p class="note">Federal general plus the 11 sector views, merged into one filterable sheet. Coverage rows show the research disposition; obligation rows show the provision, status, date and evidence needed.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search federal / sector…" aria-label="Search federal and sector views" />
+        <select data-filter="sector" aria-label="Filter by sector">
+          <option value="">All sectors</option>
+          {federalSectors.map((s) => <option value={s}>{s}</option>)}
+        </select>
+        <select data-filter="recordType" aria-label="Filter by record type">
+          <option value="">All record types</option>
+          <option value="Coverage">Coverage</option>
+          <option value="Obligation">Obligation</option>
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Sector</th><th>Record type</th><th>ID</th><th>Provision / view</th><th>Detail</th><th>Role</th><th>Status</th><th>Effective</th><th>Evidence / method</th></tr></thead>
+          <tbody>
+            {federalRows.map((r, i) => (
+              <tr data-sector={r.sector} data-record-type={r.recordType}>
+                <td class="rn">{i + 1}</td>
+                <td class="nowrap">{r.sector}</td>
+                <td>{r.recordType}</td>
+                <td class="code">{r.id}</td>
+                <td class="nowrap">{r.view}</td>
+                <td>{r.detail}</td>
+                <td>{r.role || '—'}</td>
+                <td><span class={`badge ${r.recordType === 'Coverage' ? badgeClass(r.status) : r.status === 'Operative' ? 'ok' : 'part'}`}>{r.status}</span></td>
+                <td class="nowrap">{r.effective || '—'}</td>
+                <td class="muted">{r.method}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-global" role="tabpanel" aria-labelledby="tab-global" hidden>
+      <h2>04 Global</h2>
+      <p class="note">All {c.layerCounts.global} global records across five regions. EU-level instruments apply directly across member states; national implementing measures are a separate step and are shown as partial.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search global records…" aria-label="Search global records" />
+        <select data-filter="region" aria-label="Filter by region">
+          <option value="">All regions</option>
+          {regions.map((r) => <option value={r}>{r}</option>)}
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Region</th><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th></tr></thead>
+          <tbody>
+            {globalCov.map((r, i) => (
+              <tr data-region={r.region}>
+                <td class="rn">{i + 1}</td>
+                <td class="nowrap">{r.region}</td>
+                <td>{r.jurisdictionName} <span class="code">{r.jurisdiction}</span></td>
+                <td><span class={`badge ${badgeClass(r.disposition)}`}>{r.disposition}</span></td>
+                <td class="muted">{r.instruments || '—'}</td>
+                <td class="muted">{r.researchMethod}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar" hidden>
+      <h2>05 Watch &amp; Forward Calendar</h2>
+      <p class="note">Bills, rulemakings, litigation and consultations that could change the register. Dates are the next known event, not a prediction of outcome.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search watch items…" aria-label="Search watch items" />
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Date</th><th>Jurisdiction</th><th>Item</th><th>Stage</th><th>Next event</th></tr></thead>
+          <tbody>
+            {watch.map((w, i) => (
+              <tr>
+                <td class="rn">{i + 1}</td>
+                <td class="nowrap">{w.nextEventDate}</td>
+                <td>{w.jurisdiction}</td>
+                <td>{w.item}</td>
+                <td>{w.stage}</td>
+                <td class="muted">{w.nextEvent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-instruments" role="tabpanel" aria-labelledby="tab-instruments" hidden>
+      <h2>06 Instruments</h2>
+      <p class="note">The canonical law records. One row per instrument; status, legal force and operative status are separate fields.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search instruments…" aria-label="Search instruments" />
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>ID</th><th>Short name</th><th>Jurisdiction</th><th>Status</th><th>Legal force</th><th>Operative</th><th>Effective</th><th>Official source</th></tr></thead>
+          <tbody>
+            {instruments.map((r, i) => (
+              <tr>
+                <td class="rn">{i + 1}</td>
+                <td class="code">{r.id}</td>
+                <td><strong>{r.shortName}</strong></td>
+                <td>{r.jurisdiction}</td>
+                <td>{r.status}</td>
+                <td>{r.legalForce}</td>
+                <td>{r.operativeStatus}</td>
+                <td class="nowrap">{r.effectiveDate}</td>
+                <td><a href={r.officialUrl} rel="noopener">Official text</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-obligations" role="tabpanel" aria-labelledby="tab-obligations" hidden>
+      <h2>07 Obligations</h2>
+      <p class="note">Provision-level paraphrases linked to official text. Filter by text, status or role. The evidence column is what a policy or control should produce.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Filter obligations…" aria-label="Filter obligations" />
+        <select data-filter="status" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          {statuses.map((s) => <option value={s}>{s}</option>)}
+        </select>
+        <select data-filter="role" aria-label="Filter by role">
+          <option value="">All roles</option>
+          {roles.map((r) => <option value={r}>{r}</option>)}
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>ID</th><th>Instrument</th><th>Provision</th><th>Obligation</th><th>Role</th><th>Status</th><th>Effective</th><th>Evidence needed</th></tr></thead>
+          <tbody>
+            {obl.map((o, i) => (
+              <tr data-status={o.status} data-role={o.role}>
+                <td class="rn">{i + 1}</td>
+                <td class="code">{o.id}</td>
+                <td>{instrumentsById[o.instrumentId]?.shortName || o.instrumentId}</td>
+                <td class="nowrap">{o.provision}</td>
+                <td>{o.obligation}</td>
+                <td>{o.role}</td>
+                <td><span class={`badge ${o.status === 'Operative' ? 'ok' : 'part'}`}>{o.status}</span></td>
+                <td class="nowrap">{o.effectiveDate}</td>
+                <td class="muted">{o.evidenceNeeded}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-coverage" role="tabpanel" aria-labelledby="tab-coverage" hidden>
+      <h2>08 Coverage Log</h2>
+      <p class="note">Every required jurisdiction, its disposition, method and instruments. This is the evidence behind the completeness panel — a blank cell is never treated as “clear”.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search coverage…" aria-label="Search coverage log" />
+        <select data-filter="layer" aria-label="Filter by layer">
+          <option value="">All layers</option>
+          {layers.map((l) => <option value={l}>{l}</option>)}
+        </select>
+        <select data-filter="disposition" aria-label="Filter by disposition">
+          <option value="">All dispositions</option>
+          {dispositions.map((d) => <option value={d}>{d}</option>)}
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>ID</th><th>Layer</th><th>Jurisdiction</th><th>Disposition</th><th>Instruments</th><th>Method</th><th>Last researched</th></tr></thead>
+          <tbody>
+            {snapshot.coverage.map((r, i) => (
+              <tr data-layer={r.layer} data-disposition={r.disposition}>
+                <td class="rn">{i + 1}</td>
+                <td class="code">{r.id}</td>
+                <td class="nowrap">{r.layer}</td>
+                <td>{r.jurisdictionName}</td>
+                <td><span class={`badge ${badgeClass(r.disposition)}`}>{r.disposition}</span></td>
+                <td class="muted">{r.instruments || '—'}</td>
+                <td class="muted">{r.researchMethod}</td>
+                <td class="nowrap">{r.lastResearched || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" hidden>
+      <h2>09 Demo Profiles (DEMO)</h2>
+      <p class="note">Three fictional organisations used to show how screening and actions work. They are examples only — not real clients or employer data.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search demo profiles…" aria-label="Search demo profiles" />
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>ID</th><th>Name</th><th>Sector</th><th>Geography</th><th>Roles</th><th>Use cases</th><th>Mode</th></tr></thead>
+          <tbody>
+            {demo.profiles.map((r, i) => (
+              <tr>
+                <td class="rn">{i + 1}</td>
+                <td class="code">{r.id}</td>
+                <td><strong>{r.name}</strong></td>
+                <td>{r.sector}</td>
+                <td>{r.geography}</td>
+                <td>{r.roles}</td>
+                <td>{r.useCases}</td>
+                <td><span class="badge gap">{r.mode}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-applicability" role="tabpanel" aria-labelledby="tab-applicability" hidden>
+      <h2>10 Applicability &amp; Actions (DEMO)</h2>
+      <p class="note">Example screening decisions and actions for the fictional profiles. Every row is labelled DEMO and excluded from operational reporting.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search decisions and actions…" aria-label="Search applicability and actions" />
+        <select data-filter="type" aria-label="Filter by record type">
+          <option value="">All record types</option>
+          <option value="Applicability">Applicability</option>
+          <option value="Action">Action</option>
+        </select>
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Type</th><th>ID</th><th>Profile</th><th>Item</th><th>Decision / category</th><th>Rationale</th><th>Confidence / owner</th><th>Due</th><th>Status</th><th>Mode</th></tr></thead>
+          <tbody>
+            {demoRows.map((r, i) => (
+              <tr data-type={r.type}>
+                <td class="rn">{i + 1}</td>
+                <td>{r.type}</td>
+                <td class="code">{r.id}</td>
+                <td>{r.profile}</td>
+                <td>{r.item}</td>
+                <td>{r.detail}</td>
+                <td class="muted">{r.extra || '—'}</td>
+                <td>{r.owner}</td>
+                <td class="nowrap">{r.due || '—'}</td>
+                <td>{r.status || '—'}</td>
+                <td><span class="badge gap">{r.mode}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+      <h2>11 Sources</h2>
+      <p class="note">Official sources are preferred. Trackers are discovery leads only and never sole proof of a duty.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search sources…" aria-label="Search sources" />
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>ID</th><th>Source</th><th>Publisher</th><th>Type</th><th>Accessed</th></tr></thead>
+          <tbody>
+            {sources.map((s, i) => (
+              <tr>
+                <td class="rn">{i + 1}</td>
+                <td class="code">{s.id}</td>
+                <td><a href={s.url} rel="noopener">{s.title}</a></td>
+                <td>{s.publisher}</td>
+                <td>{s.sourceType}</td>
+                <td class="nowrap">{s.accessed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-change" role="tabpanel" aria-labelledby="tab-change" hidden>
+      <h2>12 Change Log &amp; Decisions</h2>
+      <p class="note">What changed in the register and why, alongside the build decisions that shaped this release.</p>
+      <div class="sheet-toolbar">
+        <input type="search" data-search placeholder="Search changes and decisions…" aria-label="Search change log and decisions" />
+        <span class="rowcount" data-count></span>
+      </div>
+      <div class="sheet-scroll">
+        <table class="sheet" data-sheet>
+          <thead><tr><th class="rn">#</th><th>Type</th><th>ID</th><th>Record / decision</th><th>Date</th><th>Change type / chosen</th><th>Description / rationale</th><th>Source</th></tr></thead>
+          <tbody>
+            {changeLog.map((r, i) => (
+              <tr>
+                <td class="rn">{i + 1}</td>
+                <td>Change</td>
+                <td class="code">{r.id}</td>
+                <td class="code">{r.recordId}</td>
+                <td class="nowrap">{r.date}</td>
+                <td>{r.changeType}</td>
+                <td>{r.description}</td>
+                <td class="code">{r.sourceId}</td>
+              </tr>
+            ))}
+            <tr><td class="rn">{changeLog.length + 1}</td><td>Decision</td><td class="code">D1</td><td>Build depth</td><td>—</td><td>Priority set + full coverage log</td><td>Release qualified partial rather than invent coverage.</td><td>—</td></tr>
+            <tr><td class="rn">{changeLog.length + 2}</td><td>Decision</td><td class="code">D2</td><td>Publication gate</td><td>—</td><td>Stage A review, then Stage B publish</td><td>Owner can reject before public.</td><td>—</td></tr>
+            <tr><td class="rn">{changeLog.length + 3}</td><td>Decision</td><td class="code">D3</td><td>Workbook format</td><td>—</td><td>.xlsx + spreadsheet-style HTML views</td><td>Viewable on phone; public site is view-only, no downloads.</td><td>—</td></tr>
+            <tr><td class="rn">{changeLog.length + 4}</td><td>Decision</td><td class="code">D6</td><td>Workbook tabs</td><td>—</td><td>Collapsed to 14</td><td>Sector, region, demo and reference views merged into filterable tables; no content loss.</td><td>—</td></tr>
+            <tr><td class="rn">{changeLog.length + 5}</td><td>Decision</td><td class="code">D7</td><td>Viewer</td><td>—</td><td>Tabbed spreadsheet view</td><td>Recruiters get a guided start; policy writers get filterable rows that mirror the workbook.</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
+      <h2>13 Reference</h2>
+      <p class="note">Config, field definitions and the ID scheme that keep the register consistent across views.</p>
+      <h3>Config</h3>
+      <div class="sheet-scroll">
+        <table class="sheet">
+          <thead><tr><th class="rn">#</th><th>Setting</th><th>Value</th></tr></thead>
+          <tbody>
+            {refConfig.map(([k, v], i) => (
+              <tr><td class="rn">{i + 1}</td><td class="nowrap">{k}</td><td>{v}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Field definitions</h3>
+      <div class="sheet-scroll">
+        <table class="sheet">
+          <thead><tr><th class="rn">#</th><th>Field</th><th>Definition</th></tr></thead>
+          <tbody>
+            {refFields.map(([k, v], i) => (
+              <tr><td class="rn">{i + 1}</td><td class="code">{k}</td><td>{v}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 
   <div class="callout warn">
     <p><strong>Disclaimer.</strong> Research accelerator and illustrative portfolio artifact — not legal advice or an employer compliance assessment. Demo profiles are fictional.</p>
   </div>
-
-  <script is:inline>
-    const q = document.getElementById('q');
-    const fs = document.getElementById('f-status');
-    const fr = document.getElementById('f-role');
-    const rows = Array.from(document.querySelectorAll('#obl-table tbody tr'));
-    const empty = document.getElementById('obl-empty');
-    function apply() {
-      const term = (q.value || '').toLowerCase();
-      const st = fs.value, ro = fr.value;
-      let shown = 0;
-      for (const r of rows) {
-        const ok = (!term || r.textContent.toLowerCase().includes(term)) && (!st || r.dataset.status === st) && (!ro || r.dataset.role === ro);
-        r.hidden = !ok;
-        if (ok) shown++;
-      }
-      empty.hidden = shown !== 0;
-    }
-    [q, fs, fr].forEach((el) => el.addEventListener('input', apply));
-  </script>
 </Base>
+
+<script is:inline>
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+  function initPanel(panel) {
+    if (!panel || panel.dataset.init) return;
+    const table = panel.querySelector('table[data-sheet]');
+    if (!table) return;
+    panel.dataset.init = '1';
+    const rows = Array.from(table.tBodies[0].rows);
+    const search = panel.querySelector('input[data-search]');
+    const selects = Array.from(panel.querySelectorAll('select[data-filter]'));
+    const count = panel.querySelector('[data-count]');
+
+    function apply() {
+      const term = (search && search.value ? search.value : '').toLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        let ok = !term || row.textContent.toLowerCase().includes(term);
+        if (ok) {
+          for (const s of selects) {
+            if (!s.value) continue;
+            const raw = row.dataset[s.dataset.filter] || '';
+            const match = s.dataset.filter === 'role'
+              ? raw.split('; ').includes(s.value)
+              : raw === s.value;
+            if (!match) { ok = false; break; }
+          }
+        }
+        row.hidden = !ok;
+        if (ok) shown += 1;
+      }
+      if (count) count.textContent = shown + ' of ' + rows.length + ' rows';
+    }
+
+    if (search) search.addEventListener('input', apply);
+    selects.forEach(function (s) { s.addEventListener('change', apply); });
+    apply();
+  }
+
+  function activate(id, updateHash) {
+    const known = tabs.some(function (t) { return t.dataset.tab === id; });
+    if (!known) id = 'start';
+    tabs.forEach(function (t) {
+      const on = t.dataset.tab === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) { p.hidden = p.id !== 'panel-' + id; });
+    if (updateHash) history.replaceState(null, '', '#' + id);
+    initPanel(document.getElementById('panel-' + id));
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activate(t.dataset.tab, true); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const i = tabs.indexOf(t);
+      const next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+      tabs[next].focus();
+      activate(tabs[next].dataset.tab, true);
+    });
+  });
+
+  window.addEventListener('hashchange', function () {
+    activate(location.hash.slice(1) || 'start', false);
+  });
+
+  activate(location.hash.slice(1) || 'start', false);
+</script>
 
 <style>
   .back { font-size: 0.92rem; }
-  .toc { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 1rem 0 1.5rem; font-size: 0.9rem; }
-  .toc a { text-decoration: none; color: var(--muted); }
-  .toc a:hover { color: var(--ink); text-decoration: underline; }
-  section { scroll-margin-top: 1rem; }
+  .guide { margin-top: 1.25rem; }
+  .guide p { margin: 0; max-width: 82ch; }
+  .workbook { margin-top: 1.5rem; }
+  .tabs {
+    display: flex; gap: 0.3rem; overflow-x: auto; padding: 0 0 0.5rem;
+    border-bottom: 2px solid var(--line); position: sticky; top: 0;
+    background: var(--bg); z-index: 5; -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    white-space: nowrap; font: inherit; font-size: 0.8rem; line-height: 1.2;
+    padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-bottom: none;
+    border-radius: 7px 7px 0 0; background: var(--soft); color: var(--muted); cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--bg); color: var(--accent); font-weight: 700; border-color: var(--accent); }
+  .panel { padding-top: 1.4rem; }
+  .panel[hidden] { display: none; }
+  .panel > h2 { margin-top: 0; }
+  .note { font-size: 0.9rem; color: var(--muted); max-width: 82ch; }
+  .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .path { border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.15rem; background: var(--soft); }
+  .path .eyebrow { margin: 0 0 0.25rem; }
+  .path h3 { margin: 0 0 0.5rem; }
+  .path p:last-child { margin-bottom: 0; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.9rem; margin: 1rem 0 1.5rem; }
   .kpi { border: 1px solid var(--line); border-radius: 9px; padding: 0.9rem 1rem; background: var(--soft); }
   .kpi .n { display: block; font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; }
   .kpi .l { display: block; font-size: 0.82rem; color: var(--muted); }
-  .note { font-size: 0.9rem; color: var(--muted); max-width: 78ch; }
-  .muted { color: var(--muted); }
+  .sheet-toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.75rem 0 0.6rem; }
+  .sheet-toolbar input, .sheet-toolbar select {
+    font: inherit; font-size: 0.88rem; padding: 0.42rem 0.55rem;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink);
+  }
+  .sheet-toolbar input { min-width: 15rem; flex: 1; }
+  .rowcount { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sheet-scroll {
+    overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.sheet { border-collapse: separate; border-spacing: 0; width: 100%; margin: 0; font-size: 0.82rem; }
+  table.sheet thead th {
+    position: sticky; top: 0; z-index: 2; text-align: left; white-space: nowrap;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); background: var(--soft);
+    padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line);
+  }
+  table.sheet tbody td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.sheet tbody tr:nth-child(even) td { background: var(--soft); }
+  table.sheet tbody tr:hover td { background: var(--accent-soft); }
+  table.sheet td.rn, table.sheet th.rn {
+    width: 2.6rem; text-align: right; color: var(--muted);
+    font-variant-numeric: tabular-nums; background: var(--soft);
+    position: sticky; left: 0; z-index: 1;
+  }
+  table.sheet th.rn { z-index: 3; }
+  table.sheet tbody tr[hidden] { display: none; }
   .nowrap { white-space: nowrap; }
-  .code { font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--muted); }
-  .badge { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+  .code { font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; font-size: 0.74rem; font-weight: 650; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
   .badge.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   .badge.part { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
   .badge.gap { border-color: var(--line); background: var(--soft); color: var(--muted); }
-  .filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 1rem; }
-  .filters input, .filters select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
-  .filters input { min-width: 16rem; flex: 1; }
+  @media print {
+    .tabs, .sheet-toolbar { display: none !important; }
+    .panel[hidden] { display: block !important; }
+    .panel { break-before: page; }
+    .sheet-scroll { max-height: none; overflow: visible; }
+  }
 </style>

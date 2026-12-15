@@ -97,19 +97,19 @@ G-IS,Iceland,Global,country,true
 G-LI,Liechtenstein,Global,country,true
 G-TR,Türkiye,Global,country,true
 CA-FED,Canada (federal),Global,country,true
-G-AB,Alberta,Global,subnational,true
-G-BC,British Columbia,Global,subnational,true
-G-MB,Manitoba,Global,subnational,true
-G-NB,New Brunswick,Global,subnational,true
-G-NL,Newfoundland and Labrador,Global,subnational,true
-G-NS,Nova Scotia,Global,subnational,true
-G-NT,Northwest Territories,Global,subnational,true
-G-NU,Nunavut,Global,subnational,true
-G-ON,Ontario,Global,subnational,true
-G-PE,Prince Edward Island,Global,subnational,true
-G-QC,Quebec,Global,subnational,true
-G-SK,Saskatchewan,Global,subnational,true
-G-YT,Yukon,Global,subnational,true
+CA-AB,Alberta,Global,subnational,true
+CA-BC,British Columbia,Global,subnational,true
+CA-MB,Manitoba,Global,subnational,true
+CA-NB,New Brunswick,Global,subnational,true
+CA-NL,Newfoundland and Labrador,Global,subnational,true
+CA-NS,Nova Scotia,Global,subnational,true
+CA-NT,Northwest Territories,Global,subnational,true
+CA-NU,Nunavut,Global,subnational,true
+CA-ON,Ontario,Global,subnational,true
+CA-PE,Prince Edward Island,Global,subnational,true
+CA-QC,Quebec,Global,subnational,true
+CA-SK,Saskatchewan,Global,subnational,true
+CA-YT,Yukon,Global,subnational,true
 G-AU,Australia,Global,country,true
 G-CN,China,Global,country,true
 G-IN,India,Global,country,true

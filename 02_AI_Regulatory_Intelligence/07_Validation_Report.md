@@ -66,3 +66,22 @@ Baseline tag `pre-workstream-02-2026-12-14` at `ba65804`. Publication merges the
 - [x] Site pages built and assets resolved.
 - [x] Coverage panel computed from data.
 - [x] Stage B publication — approved by owner and deployed view-only (no downloads).
+
+## 8. Revision 6 — spreadsheet viewer and data-integrity fix (2026-12-15)
+
+Owner feedback: a recruiter or hiring manager can get lost, and the workbook does not read like a spreadsheet for policy/compliance work.
+
+Changes made:
+
+- **Tabbed spreadsheet viewer.** The public workbook page now mirrors the 14 workbook tabs (`00 Start Here` … `13 Reference`) as read-only sheets with sticky headers, row numbers, search and filters. It is the same data as the `.xlsx`; nothing is downloadable.
+- **Guided entry.** The overview page and `00 Start Here` now present two explicit paths: a 60-second review path for recruiters/hiring managers, and a policy-writing path that starts with obligations and evidence.
+- **Federal & Sector tab** now merges the 12 coverage views with sector-linked obligations, so the tab carries policy content, not just dispositions.
+- **Data-integrity fix.** Three global jurisdiction IDs collided: `G-NL` (Netherlands / Newfoundland and Labrador), `G-SK` (Slovakia / Saskatchewan) and `G-PE` (Peru / Prince Edward Island). Canadian subnational IDs were moved to the `CA-*` namespace (`CA-NL`, `CA-SK`, `CA-PE`), and the Quebec instrument reference was updated to `CA-QC`. Data, snapshot, workbook and PDF were regenerated. Verified: **0 duplicate jurisdiction IDs**.
+- Counts are unchanged: 142 coverage records, 21 verified, 108 partial, 13 not started; 30 instruments, 41 obligations, 8 watch items, 34 sources.
+
+Verification:
+
+- REG-T33 (jurisdiction IDs unique): **Pass** — scripted duplicate check returns 0.
+- REG-T34 (viewer tabs = 14): **Pass** — built HTML contains 14 tab buttons and 14 tab panels.
+- REG-T35 (no public download links/assets): **Pass** — built HTML has 0 anchor `download` attributes and 0 `.xlsx`/`.pdf`/`.zip`/`.csv` links; `dist` contains only the two HTML pages for this workstream.
+- REG-T24 (formula recalculation) remains **Blocked** as before; the workbook uses values and native tables, not complex formulas.
