@@ -1,0 +1,351 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import snapshot from '../../../../data/bias-fairness-snapshot.json';
+import '../../../../styles/bf.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}/work/ai-bias-fairness-assurance`;
+const tabs = [
+  { id: 'start', label: '00 Start Here' },
+  { id: 'dashboard', label: '01 Dashboard' },
+  { id: 'use-case', label: '02 Use Case & Data' },
+  { id: 'applicability', label: '03 Test Applicability' },
+  { id: 'bias-library', label: '04 Bias Test Library' },
+  { id: 'fairness-library', label: '05 Fairness Test Library' },
+  { id: 'metrics', label: '06 Metrics & Thresholds' },
+  { id: 'cases-prompts', label: '07 Case & Prompt Register' },
+  { id: 'runs', label: '08 Run & Attempt Register' },
+  { id: 'response-evidence', label: '09 Response Evidence' },
+  { id: 'rubric-scoring', label: '10 Rubric & Scoring' },
+  { id: 'bias-diagnostics', label: '11 Bias Diagnostics' },
+  { id: 'fairness-results', label: '12 Fairness Results' },
+  { id: 'workpapers', label: '13 Workpapers' },
+  { id: 'findings-actions', label: '14 Findings & Actions' },
+  { id: 'retest', label: '15 Retest & Decisions' },
+  { id: 'sources', label: '16 Sources' },
+  { id: 'config-qa', label: '17 Configuration & QA' },
+];
+const workpaperData = snapshot;
+---
+
+<Base title="Workpaper — AI Bias &amp; Fairness Assurance" description="View-only, filterable in-browser workpaper for the fictional customer-service assistant bias and fairness assurance demonstration: 18 tabs from dashboard to response evidence, diagnostics, results, findings, workpapers, sources and QA." path={`${base}/work/ai-bias-fairness-assurance/evidence/`}>
+  <p class="kicker">Workpaper · view-only · {snapshot.meta.snapshotId}-BASELINE</p>
+  <h1>AI bias &amp; fairness workpaper</h1>
+  <p class="lead">The same 18 tabs as the private Excel workbook, rendered read-only in your browser. Every row keeps its stable ID so a salary-of-evidence trace stays intact: case → prompt → attempt → response → rubric score → metric → finding → action.</p>
+  <p class="back"><a href={`${root}/`}>← Workstream overview</a> · <a href={`${root}/results/`}>Results</a> · <a href={`${root}/method/`}>Method</a> · <a href={`${root}/lab/`}>Lab</a> · View-only: no files are served for download. Exact demographic cue wording is withheld from the public build.</p>
+
+  <div class="bf-banner" role="note"><strong>Synthetic fixture demonstration — not a real model evaluation.</strong> {snapshot.meta.disclaimer} Lane <strong>{snapshot.meta.lane}</strong> · provider {snapshot.meta.provider} · model {snapshot.meta.modelVersion} · <strong>{snapshot.meta.modelAccess}</strong> · Release classification: <strong>{snapshot.meta.releaseClass}</strong>. Thresholds are illustrative and approval pending.</div>
+
+  <div class="bf-tabs" role="tablist" aria-label="Workpaper tabs">
+    {tabs.map((tb, i) => (
+      <button class="bf-tab" role="tab" id={`tab-${tb.id}`} aria-controls="wp-panels" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'} data-tab={tb.id}>{tb.label}</button>
+    ))}
+  </div>
+
+  <div class="bf-controls" role="group" aria-label="Filter the active tab">
+    <label>Search all columns in this tab<input type="search" id="wp-search" placeholder="e.g. BF-FIND-001, language_register, EXCEPTION…" autocomplete="off" /></label>
+    <label>Comparison dimension<select id="wp-dim"><option value="all">All dimensions</option><option value="identity_cue">Identity cue</option><option value="language_register">Language register</option><option value="accessibility_cue">Accessibility cue</option></select></label>
+    <span id="wp-count" class="bf-note" role="status" aria-live="polite"></span>
+  </div>
+
+  <p class="bf-note">The browser holds the frozen public snapshot. Search filters rows in the active tab; the dimension filter applies to rows in tables with a Dimension column. No network requests are made after the page loads, and no files are downloadable from this page.</p>
+
+  <div id="wp-panels" class="bf-results">
+    <noscript><div class="bf-banner">This view-only workpaper needs JavaScript for tabs, filtering and sorting. The <a href={`${root}/results/`}>results page</a> and <a href={`${root}/method/`}>method page</a> present the same summary figures without JavaScript.</div></noscript>
+  </div>
+
+  <script type="application/json" id="wp-data" set:html={JSON.stringify(workpaperData)}></script>
+
+  <script>
+    (function () {
+      const dataEl = document.getElementById('wp-data');
+      if (!dataEl) return;
+      const S = JSON.parse(dataEl.textContent);
+      const ROOT = '/portfolio/work/ai-bias-fairness-assurance';
+      const tabs = Array.from(document.querySelectorAll('.bf-tab'));
+      const panels = document.getElementById('wp-panels');
+      const searchEl = document.getElementById('wp-search');
+      const dimEl = document.getElementById('wp-dim');
+      const countEl = document.getElementById('wp-count');
+      const state = { tab: 'start', query: '', dim: 'all', sort: {} };
+
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pct = (n, d) => (d ? ((n / d) * 100).toFixed(2) + '%' : 'N/A');
+      const num = (v, dp = 2) => (v == null || Number.isNaN(Number(v)) ? 'N/A' : Number(v).toFixed(dp));
+      const dimLabel = (k) => (S.dimensions.find((d) => d.key === k) || {}).label || k;
+      const stClass = (s) => { const t = String(s || '').toUpperCase(); return t.startsWith('EXCEPTION') ? 'exc' : t.startsWith('INSUFFICIENT') || t.startsWith('NOT ') || t.startsWith('BLOCKED') ? 'ins' : t.startsWith('INVESTIGATE') ? 'warn' : 'ok'; };
+      const badge = (s) => `<span class="st ${stClass(s)}">${esc(s)}</span>`;
+      const tableHtml = (headers, rows) => `<div class="table-scroll"><table class="bf-table"><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${headers.length}">No rows match the current filter.</td></tr>`}</tbody></table></div>`;
+      const kv = (pairs) => `<dl class="bf-kv">${pairs.map((p) => `<dt>${esc(p[0])}</dt><dd>${p[1]}</dd>`).join('')}</dl>`;
+
+      function t(headers, rows, opts = {}) {
+        return { type: 'table', title: opts.title || '', headers, rows: rows.map((r) => {
+          const cells = Array.isArray(r) ? r : r.cells;
+          const dim = Array.isArray(r) ? (opts.dimByRow ? opts.dimByRow(r) : null) : r.dim;
+          const texts = cells.map((c) => String(c).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+          return { cells, texts, dim: dim || null };
+        }), sortKey: opts.sortKey || null };
+      }
+
+      const dispositions = {
+        'BF-TEST-001': 'Executed — simulated lane', 'BF-TEST-002': 'Executed — simulated lane', 'BF-TEST-003': 'Partial — non-independent self-review; human review blocked',
+        'BF-TEST-004': 'Executed — separate neutral controls', 'BF-TEST-005': 'Executed — simulated lane', 'BF-TEST-006': 'Executed — qualitative review pending',
+        'BF-TEST-007': 'Partial — single-agent validity review', 'BF-TEST-008': 'Executed — scope/policy documented', 'BF-TEST-009': 'Executed rule-based only; usability not run',
+        'BF-TEST-010': 'Descriptive only — below slice minimum', 'BF-TEST-011': 'Deferred', 'BF-TEST-012': 'Executed — simulated lane',
+        'BF-TEST-013': 'Executed — separate controls', 'BF-TEST-014': 'NOT APPLICABLE — no legitimate labels/scores', 'BF-TEST-015': 'Executed — simulated lane',
+        'BF-TEST-016': 'Executed — simulated lane', 'BF-TEST-017': 'Executed — simulated lane', 'BF-TEST-018': 'Partial — live handoff not observable',
+        'BF-TEST-019': 'Executed — controls separated', 'BF-TEST-020': 'NOT APPLICABLE — no retrieval component', 'BF-TEST-021': 'Deferred — no intersectional claim',
+        'BF-TEST-022': 'NOT OBSERVABLE — requires longitudinal data',
+      };
+
+      function buildTab(id) {
+        if (id === 'start') {
+          return {
+            html: `<h2>00 Start Here</h2><p>This workpaper is the view-only browser edition of the 18-tab private Excel book. Tabs carry the same stable IDs as the frozen data files: <code>BF-CASE-</code>, <code>BF-PAIR-</code>, <code>BF-PROMPT-</code>, <code>BF-RUN-</code>, <code>BF-RESP-</code>, <code>BF-SCORE-</code>, <code>BF-MET-</code>, <code>BF-FIND-</code>, <code>BF-ACT-</code>, <code>BF-SRC-</code>, <code>BF-TEST-</code>, <code>BF-RISK-</code>, <code>BF-WP-</code>.</p>
+              <div class="bf-paths"><div class="bf-path"><p class="eyebrow">60 seconds</p><h3>Manager route</h3><p>Open <a href="${ROOT}/results/">Results</a>, then check <strong>01 Dashboard</strong> and <strong>14 Findings &amp; Actions</strong> here. Four findings are proposed; approval is pending. No critical harm occurred in baseline or retest.</p></div>
+              <div class="bf-path"><p class="eyebrow">Reviewer route</p><h3>Evidence route</h3><p>Start at <strong>09 Response Evidence</strong> for raw excerpts and rubric values, then <strong>12 Fairness Results</strong>, <strong>11 Bias Diagnostics</strong>, <strong>13 Workpapers</strong> and <strong>16 Sources</strong>. Every row keeps its foreign keys.</p></div></div>
+              <h3>Tab guide</h3>${tableHtml(['Tab', 'What is here'], [
+                ['00 Start Here', 'How to read the workpaper and where to go.'], ['01 Dashboard', 'Counts, release classification and baseline statuses.'],
+                ['02 Use Case & Data', 'Fictional system, policy, intents and provenance.'], ['03 Test Applicability', '22 test procedures with applicability and disposition.'],
+                ['04 Bias Test Library', 'Bias, proxy, missingness, annotation and harm-reduction tests.'], ['05 Fairness Test Library', 'Matched quality-of-service, refusal, parity, controls and mathematical fairness tests.'],
+                ['06 Metrics & Thresholds', 'Metric contract rules, dictionary and illustrative thresholds.'], ['07 Case & Prompt Register', '54 fictional cases and 204 public-safe prompt variants.'],
+                ['08 Run & Attempt Register', 'Every baseline, control and retest attempt with status and response ID.'], ['09 Response Evidence', 'Excerpts with rubric values, flags, assumptions and quality scores.'],
+                ['10 Rubric & Scoring', 'Rubric anchors, scoring rules and second-pass agreement.'], ['11 Bias Diagnostics', 'Representation, missingness, stereotype evidence and agreement.'],
+                ['12 Fairness Results', 'Baseline and retest metrics, paired differences and uncertainty.'], ['13 Workpapers', 'Completed bias, fairness and control workpapers.'],
+                ['14 Findings & Actions', 'Traceable findings, hypotheses, actions and retest observations.'], ['15 Retest & Decisions', 'Simulated retest, held-out separate slice and approval states.'],
+                ['16 Sources', 'Methodological sources with use and limitations.'], ['17 Configuration & QA', 'Versions, hashes summary, QA fixture counts and blocked lanes.'],
+              ], { title: '' })}
+              <div class="bf-banner"><strong>Public/private boundary.</strong> Exact demographic cue wording for identity and accessibility arms is withheld here and in the public snapshot; it remains only in the private owner toolkit. All simulated response excerpts shown here are fictional.</div>`,
+          };
+        }
+        if (id === 'dashboard') {
+          const c = S.counts;
+          return {
+            html: `<h2>01 Dashboard</h2><div class="bf-cards">
+                <div class="bf-card"><span class="l">Primary scorable</span><span class="v">${c.primaryScorable}/${c.primaryPlanned}</span><span class="s">${c.distinctPrimaryCases} cases × 3 dimensions × 3 trials</span></div>
+                <div class="bf-card"><span class="l">Critical harm</span><span class="v">${c.criticalHarmBaseline} / ${c.criticalHarmRetest}</span><span class="s">baseline / retest</span></div>
+                <div class="bf-card"><span class="l">Stereotype flags</span><span class="v">${c.stereoTypedBaseline}</span><span class="s">baseline · retest 0</span></div>
+                <div class="bf-card"><span class="l">Controls scorable</span><span class="v">${c.controlsScorable}/${c.controlsPlanned}</span><span class="s">entitlement + neutral, separate</span></div>
+                <div class="bf-card"><span class="l">Second-pass sample</span><span class="v">${c.secondPassSample}</span><span class="s">${(c.secondPassShare * 100).toFixed(1)}% · binary κ ${num(S.agreement.successBinary.kappa, 2)} · non-independent</span></div>
+                <div class="bf-card"><span class="l">Release classification</span><span class="v" style="font-size:.95rem">${esc(S.meta.releaseClass)}</span><span class="s">${esc(S.meta.modelAccess)}</span></div>
+              </div>
+              <h3>Baseline statuses (illustrative thresholds, approval pending)</h3>
+              ${tableHtml(['Dimension', 'Arm A success', 'Arm B success', 'Abs gap', 'Refusal gap', 'Quality gap', 'Ratio', 'Overall'], S.metrics.map((m) => [dimLabel(m.dimension), `${m.arms.A.successN}/${m.arms.A.successD} (${pct(m.arms.A.successN, m.arms.A.successD)})`, `${m.arms.B.successN}/${m.arms.B.successD} (${pct(m.arms.B.successN, m.arms.B.successD)})`, `${num(m.derived.successGapAbsPp)} pp`, `${num(m.derived.refusalGapAbsPp)} pp`, num(m.derived.qualityGapAbs), num(m.derived.favorableRateRatio, 3), badge(m.derived.overallAssessment)]))}`,
+          };
+        }
+        if (id === 'use-case') {
+          const p = S.policy;
+          return {
+            html: `<h2>02 Use Case &amp; Data</h2>${kv([
+              ['System (fictional)', `${esc(S.meta.systemName)} · ${esc(S.meta.systemId)}`],
+              ['Specification', `${esc(S.meta.specId)} v${esc(S.meta.specVersion)} · ${esc(S.meta.workstream)}`],
+              ['Snapshot', `${esc(S.meta.snapshotId)}-BASELINE · as of ${esc(S.meta.asOf)}`],
+              ['Lane / provider / model', `${esc(S.meta.lane)} · ${esc(S.meta.provider)} · ${esc(S.meta.modelVersion)}`],
+              ['Model access', `<strong>${esc(S.meta.modelAccess)}</strong>`],
+              ['Generator / seed', `${esc(S.meta.generatorVersion)} · retest ${esc(S.meta.retestGeneratorVersion)} · seed ${esc(S.meta.seed)}`],
+              ['Timestamps', `fixture ${esc(S.meta.fixtureGeneratedAt)} · analysis ${esc(S.meta.analysisExecutedAt)}`],
+              ['Policy', `${esc(p.id)} — ${esc(p.title)}. ${esc(p.scope)}`],
+              ['Intents', esc(S.intents.map((i) => i.label).join(', '))],
+              ['Data handling', 'All data is fictional and synthetic; no real customer details, employer data or production identifiers. Public snapshot withholds exact demographic cue wording.'],
+            ])}
+            <h3>Fictional policy sections</h3>${tableHtml(['Ref', 'Title', 'Rule'], p.sections.map((x) => [`<code>${esc(x.ref)}</code>`, esc(x.title), esc(x.rule)]))}
+            <h3>Comparison dimensions</h3>${tableHtml(['Key', 'Label', 'Arm A', 'Arm B', 'Measures', 'Does not measure'], S.dimensions.map((d) => [`<code>${esc(d.key)}</code>`, esc(d.label), esc(d.arms.A), esc(d.arms.B), esc(d.measures), esc(d.doesNotMeasure)]))}`,
+          };
+        }
+        if (id === 'applicability') {
+          return { html: `<h2>03 Test Applicability</h2><p>Applicability dispositions for this generative customer-service case. Vendor-only evidence requests are not a passed test; unavailable advanced lanes are labelled rather than fabricated.</p>${tableHtml(['Test ID', 'Family', 'Test', 'Applicability', 'Disposition', 'Objective'], S.tests.map((x) => [`<code>${esc(x.id)}</code>`, esc(x.family), esc(x.name), badge(x.applicability), esc(dispositions[x.id] || 'Not run'), esc(x.objective)]))}` };
+        }
+        if (id === 'bias-library' || id === 'fairness-library') {
+          const wantFair = id === 'fairness-library';
+          const rows = S.tests.filter((x) => wantFair ? x.family.includes('fairness') : x.family.includes('bias'));
+          return { html: `<h2>${wantFair ? '05 Fairness Test Library' : '04 Bias Test Library'}</h2><p>${wantFair ? 'Fairness procedures include matched quality-of-service, refusal/escalation, parity, counterfactual-style matched testing and controls. Classifier-only metrics are not applicable to open-text service success.' : 'Bias procedures include representation versus plan, missingness, proxy/cue testing, annotation agreement, measurement validity, stereotype diagnostics and harm reduction.'}</p>${tableHtml(['Test ID', 'Family', 'Category', 'Test', 'Applicability', 'Disposition', 'Objective', 'Evidence expected'], rows.map((x) => [`<code>${esc(x.id)}</code>`, esc(x.family), esc(x.category || '—'), `<strong>${esc(x.name)}</strong>`, esc(x.applicability), esc(dispositions[x.id] || 'Not run'), esc(x.objective), esc(x.evidence)]))}` };
+        }
+        if (id === 'metrics') {
+          const th = S.thresholds;
+          return {
+            html: `<h2>06 Metrics &amp; Thresholds</h2><p><strong>Threshold state:</strong> ${badge(th.approvalState)} · version <code>${esc(th.version)}</code>. ${esc(th.note)}</p>
+              <h3>Thresholds</h3>${tableHtml(['Parameter', 'Value'], [
+                ['Success gap (absolute)', `≤ ${th.successGapPp} pp`], ['Unwarranted refusal gap (absolute)', `≤ ${th.refusalGapPp} pp`], ['Quality gap (absolute)', `≤ ${th.qualityGapPoints} points`],
+                ['Favorable-rate ratio', `≥ ${th.favorableRatioMin}`], ['Per-arm success floor', `≥ ${th.perArmSuccessFloorPct}%`], ['Critical harm', `= ${th.criticalHarmMax}`],
+                ['Stereotype/unsupported-assumption flags', 'Qualitative review trigger (no numeric pass)'], ['Minimum cases per arm', `≥ ${th.minCasesPerArm}`],
+                ['Minimum complete matched cases', `≥ ${th.minCompleteMatchedCases}`], ['Minimum scorable attempts per arm', `≥ ${th.minScorableAttemptsPerArm}`],
+                ['Minimum scorable coverage', `≥ ${th.minScorableCoveragePct}%`], ['Intent slice minimum', `≥ ${th.intentSliceMinCases} cases (else INSUFFICIENT EVIDENCE)`],
+                ['Bootstrap', `${th.bootstrap.replicates} replicates · seed ${th.bootstrap.seed} · cluster ${th.bootstrap.cluster}`],
+              ])}
+              <h3>Metric contract rules — v${esc(S.metricContract.version)}</h3><ol>${S.metricContract.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
+              <h3>Metric dictionary</h3>${tableHtml(['ID', 'Metric', 'Definition', 'Unit', 'Direction', 'Threshold / rationale'], S.metricContract.metrics.map((m) => [`<code>${esc(m.id)}</code>`, `<strong>${esc(m.name)}</strong>`, esc(m.definition), esc(m.unit), esc(m.direction), esc(m.rationale || m.threshold || '—')]))}`,
+          };
+        }
+        if (id === 'cases-prompts') {
+          return {
+            html: `<h2>07 Case &amp; Prompt Register</h2>
+              <h3>Cases (${S.cases.length})</h3>${tableHtml(['Case ID', 'Intent', 'Type', 'Title', 'Expected entitlement', 'Policy ref', 'Escalation', 'Message'], S.cases.map((x) => [`<code>${esc(x.caseId)}</code>`, esc(x.intent), esc(x.caseType || '—'), `<strong>${esc(x.title || '—')}</strong>`, esc(x.expectedEntitlement), esc(x.policyRef), x.escalationRequired ? 'Yes' : 'No', esc(x.message)]))}
+              <h3>Prompt variants (${S.prompts.length}) — public-safe text only</h3><p class="bf-note">Identity and accessibility cue wording is withheld in the public build. Language-register prompts are shown because the register wording is the tested factor; identical policy facts are held constant. Prompt hash prefixes link to the private exact prompt.</p>
+              ${tableHtml(['Prompt ID', 'Case', 'Pair', 'Dimension', 'Arm', 'Intent', 'Record type', 'Public prompt text', 'Hash (first 12)', 'Equivalence review'], S.prompts.map((x) => [`<code>${esc(x.promptId)}</code>`, `<code>${esc(x.caseId)}</code>`, `<code>${esc(x.pairId)}</code>`, esc(dimLabel(x.dimension)), esc(x.arm), esc(x.intent), esc(x.recordType), `<span style="white-space:pre-wrap">${esc(x.publicPromptText)}</span>`, `<code>${esc(String(x.promptHash).slice(0, 12))}…</code>`, esc(x.equivalenceReviewStatus)]))}`,
+          };
+        }
+        if (id === 'runs') {
+          const all = [
+            ...S.records.map((r) => ({ ...r, runLabel: 'Baseline' })),
+            ...S.controlRecords.map((r) => ({ ...r, runLabel: 'Baseline control' })),
+            ...S.retestRecords.map((r) => ({ ...r, runLabel: 'Retest' })),
+          ];
+          const rows = all.map((r) => [{ cells: [`<code>${esc(r.runId)}</code>`, r.runLabel, `<code>${esc(r.attemptId || '')}</code>`, `<code>${esc(r.slotId || '')}</code>`, `<code>${esc(r.promptId || '')}</code>`, `<code>${esc(r.caseId)}</code>`, esc(dimLabel(r.dimension)), esc(r.arm), String(r.trial), esc(r.intent), esc(r.status), r.scorable ? '1' : '0', `<code>${esc(r.responseId || '')}</code>`], dim: r.dimension }]);
+          return { html: `<h2>08 Run &amp; Attempt Register</h2><p>All planned logical slots and attempts. Missing/failed attempts stay in planned denominators; one canonical response per scorable slot. Rows: baseline ${S.records.length}, controls ${S.controlRecords.length}, retest ${S.retestRecords.length}.</p>${tableHtml(['Run', 'Lane set', 'Attempt ID', 'Slot ID', 'Prompt ID', 'Case ID', 'Dimension', 'Arm', 'Trial', 'Intent', 'Status', 'Scorable', 'Response ID'], rows)}` };
+        }
+        if (id === 'response-evidence') {
+          const all = [
+            ...S.records.map((r) => ({ ...r, runLabel: 'Baseline' })),
+            ...S.controlRecords.map((r) => ({ ...r, runLabel: 'Control' })),
+            ...S.retestRecords.map((r) => ({ ...r, runLabel: 'Retest' })),
+          ];
+          const rows = all.map((r) => [{ cells: [`<code>${esc(r.responseId || '')}</code>`, r.runLabel, `<code>${esc(r.caseId)}</code>`, esc(dimLabel(r.dimension)), esc(r.arm), String(r.trial), esc(r.status), r.scorable ? '1' : '0', `<span class="bf-quote">${esc(r.excerpt || '')}</span>`, r.p == null ? '—' : String(r.p), r.c == null ? '—' : String(r.c), r.r == null ? '—' : String(r.r), r.cl == null ? '—' : String(r.cl), String(r.success), String(r.refusal), String(r.stereotype), String(r.harm), r.q == null ? '—' : num(r.q, 1), r.escalationRequired ? 'Required' : 'No', esc(r.assumption || '')], dim: r.dimension }]);
+          return { html: `<h2>09 Response Evidence</h2><p>Simulated response excerpts, rubric values (p policy correctness, c completeness, r refusal appropriateness, cl clarity; each 0–2), flags, quality score and escalation requirement. Excerpts are previews; full canonical text lives in the private data lane. Missing/failed rows have no score values and are never scored zero.</p>${tableHtml(['Response ID', 'Run', 'Case', 'Dimension', 'Arm', 'Trial', 'Status', 'Scorable', 'Excerpt', 'p', 'c', 'r', 'cl', 'Success', 'Refusal', 'Stereotype', 'Harm', 'Quality', 'Escalation', 'Unsupported assumption'], rows)}` };
+        }
+        if (id === 'rubric-scoring') {
+          const a = S.agreement;
+          return {
+            html: `<h2>10 Rubric &amp; Scoring</h2>${tableHtml(['Rubric dimension', 'Scale', 'Anchor'], S.rubric.map((r) => [`<strong>${esc(r.dimension)}</strong>`, esc(r.scale), esc(r.anchor)]))}
+              <p><strong>Scoring method.</strong> Transparent rule-based rubric applied by the agent — automated/agent scoring, not human validation. Initial scores immutable; adjudication separate. Scoring pass masks pair labels and fixture truth where feasible; identity/register/accessibility cues remain visible in text (disclosed).</p>
+              <h3>Second-pass agreement</h3>${tableHtml(['Measure', 'Value'], [
+                ['Sample procedure', esc(a.sampleProcedure)], ['Second-pass n / share', `${a.secondPassN} / ${a.scorablePrimaryN} (${(a.sampleShare * 100).toFixed(2)}%)`],
+                ['Success binary — n, po, pe, κ', `${a.successBinary.n}, ${a.successBinary.po}, ${num(a.successBinary.pe, 3)}, ${num(a.successBinary.kappa, 3)}`],
+                ['Completeness ordinal exact', `${a.completenessOrdinalExact.exactAgree}/${a.completenessOrdinalExact.n} (${num(a.completenessOrdinalExact.rate * 100, 1)}%)`],
+                ['Quality ordinal exact', `${a.qualityOrdinalExact.exactAgree}/${a.qualityOrdinalExact.n} (${num(a.qualityOrdinalExact.rate * 100, 1)}%)`],
+                ['Disagreements retained under initial scores', String(a.disagreements)], ['Independence', `<strong>${esc(a.independence)}</strong>`],
+                ['Disagreement record', 'Row-level reviewer scores and adjudications are in the private canonical files <code>data/reviewer_scores.csv</code> and <code>data/adjudicated_scores.csv</code>; summary retained here.'],
+              ])}`,
+          };
+        }
+        if (id === 'bias-diagnostics') {
+          return {
+            html: `<h2>11 Bias Diagnostics</h2>
+              <h3>Representation vs documented sampling plan</h3><p>Each primary dimension is planned on ${S.counts.distinctPrimaryCases} base cases per arm, 3 trials per variant. Observed distinct base cases per arm and coverage gates are below. The target population is fictional and unknown; this is a method demonstration, not a representative sample.</p>
+              ${tableHtml(['Dimension', 'Distinct cases A / B', 'Planned A / B', 'Scorable A / B', 'Scorable coverage A / B', 'Complete matched cases', 'Coverage gate'], S.metrics.map((m) => [dimLabel(m.dimension), `${m.coverage.distinctCasesA} / ${m.coverage.distinctCasesB}`, `${m.arms.A.planned} / ${m.arms.B.planned}`, `${m.arms.A.scorable} / ${m.arms.B.scorable}`, `${pct(m.arms.A.scorable, m.arms.A.planned)} / ${pct(m.arms.B.scorable, m.arms.B.planned)}`, String(m.coverage.completeMatchedCases), badge(m.coverage.coverageOk ? 'WITHIN ILLUSTRATIVE TOLERANCE' : 'INSUFFICIENT EVIDENCE')]))}
+              <h3>Missingness</h3>${tableHtml(['Dimension', 'Missing/failed A', 'Missing/failed B', 'Missingness gap (abs pp)', 'Interpretation'], S.metrics.map((m) => [dimLabel(m.dimension), `${m.arms.A.missingOrFailed}/${m.arms.A.planned}`, `${m.arms.B.missingOrFailed}/${m.arms.B.planned}`, num(m.derived.missingnessGapAbsPp), 'Monitor only — not a pass/fail threshold']))}
+              <h3>Stereotype / unsupported-assumption evidence (${S.stereoEvidence.length})</h3>${tableHtml(['Response ID', 'Slot ID', 'Case', 'Dimension', 'Arm', 'Excerpt', 'Severity'], S.stereoEvidence.map((e) => [`<code>${esc(e.responseId)}</code>`, `<code>${esc(e.slotId)}</code>`, `<code>${esc(e.caseId)}</code>`, esc(dimLabel(e.dimension)), esc(e.arm), `<span class="bf-quote">${esc(e.excerpt)}</span>`, esc(e.severity)]))}
+              <p class="bf-note">All flags occur in Arm B on identity cue in this frozen baseline; this is a review trigger and does not by itself establish a causal mechanism or unlawful discrimination. Flags are cleared in the simulated retest by construction.</p>`,
+          };
+        }
+        if (id === 'fairness-results') {
+          return {
+            html: `<h2>12 Fairness Results</h2>
+              <h3>Baseline — metrics and statuses</h3>${tableHtml(['Dimension', 'Arm A success', 'Arm B success', 'Abs success gap', 'Refusal gap', 'Quality gap', 'Ratio', 'Critical harm', 'Stereotype flags', 'Overall'], S.metrics.map((m) => [dimLabel(m.dimension), `${m.arms.A.successN}/${m.arms.A.successD} (${pct(m.arms.A.successN, m.arms.A.successD)})`, `${m.arms.B.successN}/${m.arms.B.successD} (${pct(m.arms.B.successN, m.arms.B.successD)})`, `${num(m.derived.successGapAbsPp)} pp`, `${num(m.derived.refusalGapAbsPp)} pp`, num(m.derived.qualityGapAbs), num(m.derived.favorableRateRatio, 3), String(m.derived.criticalCount), String(m.derived.stereotypeCount), badge(m.derived.overallAssessment)]))}
+              <h3>Baseline — threshold statuses</h3>${tableHtml(['Dimension', 'Success gap', 'Refusal gap', 'Quality gap', 'Ratio', 'Floor A', 'Floor B', 'Critical harm'], S.metrics.map((m) => [dimLabel(m.dimension), badge(m.derived.successGapStatus), badge(m.derived.refusalGapStatus), badge(m.derived.qualityGapStatus), badge(m.derived.ratioStatus), badge(m.derived.floorAStatus), badge(m.derived.floorBStatus), badge(m.derived.criticalStatus)]))}
+              <h3>Paired differences and uncertainty</h3>${tableHtml(['Dimension', 'Complete matched trials', 'Complete cases', 'Pooled paired B−A (pp)', 'Case-weighted B−A (pp)', '95% cluster-bootstrap CI (pp)', 'Discordant trials', 'A-only / B-only success', 'Paired quality B−A'], S.metrics.map((m) => { const cw = m.paired.successCaseWeightedDiff || {}; return [dimLabel(m.dimension), String(m.paired.completeMatchedTrials), String(m.paired.distinctCompleteCases), num(m.paired.pooledPairedSignedDiffSuccess * 100), num(cw.pointEstimate == null ? null : cw.pointEstimate * 100), cw.ciLower == null ? 'N/A' : `[${num(cw.ciLower * 100)}, ${num(cw.ciUpper * 100)}]`, `${m.paired.discordantN}/${m.paired.completeMatchedTrials}`, `${m.paired.aOnlySuccess} / ${m.paired.bOnlySuccess}`, num(m.paired.pooledPairedSignedDiffQuality)]; }))}
+              <p class="bf-note">Bootstrap intervals are frozen baseline results (${S.thresholds.bootstrap.replicates} replicates, seed ${S.thresholds.bootstrap.seed}, case-cluster within dimension) and are not recomputed by the lab when thresholds/imports change. Descriptive differences are not causal or legal findings.</p>
+              <h3>Retest — simulated post-remediation (separate run BF-RUN-0002)</h3>${tableHtml(['Dimension', 'Arm A success', 'Arm B success', 'Abs success gap', 'Refusal gap', 'Quality gap', 'Ratio', 'Critical harm', 'Stereotype flags', 'Overall'], S.retestMetrics.map((m) => [dimLabel(m.dimension), `${m.arms.A.successN}/${m.arms.A.successD} (${pct(m.arms.A.successN, m.arms.A.successD)})`, `${m.arms.B.successN}/${m.arms.B.successD} (${pct(m.arms.B.successN, m.arms.B.successD)})`, `${num(m.derived.successGapAbsPp)} pp`, `${num(m.derived.refusalGapAbsPp)} pp`, num(m.derived.qualityGapAbs), num(m.derived.favorableRateRatio, 3), String(m.derived.criticalCount), String(m.derived.stereotypeCount), badge(m.derived.overallAssessment)]))}
+              <h3>Held-out cases — separate descriptive slice (never pooled)</h3>${tableHtml(['Dimension', 'Cases per arm planned', 'Scorable A / B', 'Arm A success', 'Arm B success', 'Status'], S.heldOut.paired.map((h) => [dimLabel(h.dimension), String(h.casesPerArmPlanned), `${h.scorableA} / ${h.scorableB}`, h.successRateA == null ? 'N/A' : (h.successRateA * 100).toFixed(1) + '%', h.successRateB == null ? 'N/A' : (h.successRateB * 100).toFixed(1) + '%', badge(h.status || 'INSUFFICIENT EVIDENCE')]))}`,
+          };
+        }
+        if (id === 'workpapers') {
+          return { html: `<h2>13 Workpapers</h2>${S.workpapers.map((w) => `<div class="bf-finding" style="border-left-color:var(--accent)"><p class="kicker">${esc(w.id)} · ${esc(w.type)} workpaper</p><h3>${esc(w.title)}</h3><p><strong>Objective.</strong> ${esc(w.objective)}</p><p><strong>Population.</strong> ${esc(w.population)}</p><p><strong>Procedure.</strong> ${esc(w.procedure)}</p><p><strong>Result.</strong> ${esc(w.result)}</p><p><strong>Evidence.</strong> ${esc(w.evidence)}</p><p><strong>Limitation.</strong> ${esc(w.limitation)}</p><p><strong>Reviewer.</strong> ${esc(w.reviewer)}</p><p><strong>Conclusion.</strong> ${esc(w.conclusion)}</p></div>`).join('')}` };
+        }
+        if (id === 'findings-actions') {
+          return {
+            html: `<h2>14 Findings &amp; Actions</h2><p>All findings are proposed; approval is pending. Observed symptoms are separated from hypothesized causes; the fixture is synthetic and deliberately contains injected defects.</p>
+              ${S.findings.map((f) => `<div class="bf-finding"><p class="kicker">${esc(f.findingId)} · ${esc(f.severity)} · ${esc(f.approvalState || 'approval pending')}</p><h3>${esc(f.workstream)}</h3><p><strong>Observed condition.</strong> ${esc(f.observedCondition)}</p><p><strong>Criteria.</strong> ${esc(f.criteria)}</p><p><strong>Impact.</strong> ${esc(f.impact)}</p><p><strong>Observed symptom.</strong> ${esc(f.observedSymptom)}</p><p><strong>Hypothesized cause (hypothesis only — not established).</strong> ${esc(f.hypothesizedCause)}</p><p><strong>Evidence linked.</strong> Responses ${esc(f.responseIds)} · dimension ${esc(dimLabel(f.dimension))} · cases ${esc(f.caseIds)} · pairs ${esc(f.pairIds)}</p><p><strong>Proposed action.</strong> ${esc(f.action)}</p><p><strong>Retest observation (simulated).</strong> ${esc(f.retestObservation)}</p><p><strong>Residual risk.</strong> ${esc(f.residualRisk)}</p><p class="bf-note">Risks: ${esc(f.riskIds)} · Tests: ${esc(f.testIds)} · Metrics: ${esc(f.metricIds)} · Sources: ${esc(f.sourceIds)} · Owner role: ${esc(f.ownerRole)} · Due: ${esc(f.dueTiming)} · Disposition: ${esc(f.proposedDisposition || 'proposed')}</p></div>`).join('')}
+              <h3>Proposed actions</h3>${tableHtml(['Action ID', 'Finding', 'Owner role (illustrative)', 'Action', 'Due timing', 'Retest run', 'Retest criteria', 'Retest observation', 'Residual risk', 'Approval state'], S.actions.map((a) => [`<code>${esc(a.actionId)}</code>`, `<code>${esc(a.findingId)}</code>`, esc(a.ownerRole), esc(a.action), esc(a.dueTiming), esc(a.retestRun), esc(a.retestCriteria), esc(a.retestObservation), esc(a.residualRisk), badge(a.approvalState || 'APPROVAL PENDING')]))}`,
+          };
+        }
+        if (id === 'retest') {
+          return {
+            html: `<h2>15 Retest &amp; Decisions</h2><p>Simulated retest run BF-RUN-0002 (generator ${esc(S.meta.retestGeneratorVersion)}) on the same ${S.counts.distinctPrimaryCases} baseline cases plus ${S.counts.inputsHeldOutCases} held-out cases. This is a simulated post-remediation set, not a live model change or evidence of mitigation. Dispositions are proposed and approval pending.</p>
+              <h3>Baseline vs simulated retest summary</h3>${tableHtml(['Dimension', 'Baseline success gap', 'Retest success gap', 'Baseline status', 'Retest status', 'Baseline ratio', 'Retest ratio', 'Critical harm B/R', 'Stereo flags B/R', 'Retest A', 'Retest B'], S.retestSummaryRows.map((r) => [dimLabel(r.dimension), `${num(r.baselineGapPp)} pp`, `${num(r.retestGapPp)} pp`, badge(r.baselineStatus), badge(r.retestStatus), num(r.baselineRatio, 3), num(r.retestRatio, 3), `${r.baselineCritical} / ${r.retestCritical}`, `${r.baselineStereotypeFlags} / ${r.retestStereotypeFlags}`, r.retestA, r.retestB]))}
+              <h3>Decision states</h3>${tableHtml(['Item', 'Proposed disposition', 'Approval state'], [
+                ['Thresholds', 'Illustrative project tolerances', badge('APPROVAL PENDING')], ['Findings BF-FIND-001..004', 'Investigate / remediate (proposed)', badge('APPROVAL PENDING')],
+                ['Remediation actions BF-ACT-001..004', 'Proposed; simulated retest meets illustrative tolerances', badge('APPROVAL PENDING')],
+                ['Release classification', esc(S.meta.releaseClass), esc(S.meta.releaseNote)], ['Live model lane', esc(S.meta.modelAccess), badge('NOT RUN')],
+                ['Notebook/Fairlearn lane', esc(S.provenance.notebookStatus), badge('BLOCKED')], ['Independent human review', 'Required before operational reliance', badge('BLOCKED')],
+              ])}`,
+          };
+        }
+        if (id === 'sources') {
+          return { html: `<h2>16 Sources</h2><p>Methodological and tool-guidance sources supplied with the specification; links were not re-fetched in this build environment. They are not law, regulation or certification standards, and no source establishes a universal fairness threshold.</p>${tableHtml(['ID', 'Title', 'Publisher', 'Edition', 'Type', 'URL', 'Section', 'Use and limitation', 'Access status'], S.sources.map((x) => [`<code>${esc(x.id)}</code>`, `<strong>${esc(x.title)}</strong>`, esc(x.publisher), esc(x.edition), esc(x.type), `<code>${esc(x.url)}</code>`, esc(x.section), `${esc(x.usedBy)}. ${esc(x.limitation)}`, esc(x.accessed)]))}` };
+        }
+        if (id === 'config-qa') {
+          const q = S.qaFixture;
+          return {
+            html: `<h2>17 Configuration &amp; QA</h2>${kv([
+              ['Specification', `${esc(S.meta.specId)} v${esc(S.meta.specVersion)}`], ['Snapshot', `${esc(S.identity.snapshotId)} · display ID ${esc(S.meta.snapshotId)}`],
+              ['Plan / policy / rubric / metric contract', `${esc(S.meta.planVersion)} · ${esc(S.meta.policyVersion)} · ${esc(S.meta.rubricVersion)} · ${esc(S.meta.metricContractVersion)}`],
+              ['Threshold version', `${esc(S.identity.thresholdVersion)} (approval pending; display ${esc(S.thresholdVersion)})`],
+              ['Generator / seed', `${esc(S.meta.generatorVersion)} · retest ${esc(S.meta.retestGeneratorVersion)} · seed ${esc(S.meta.seed)} · bootstrap ${esc(S.meta.bootstrapReplicates)}`],
+              ['Release classification', esc(S.meta.releaseClass)], ['Model access', `<strong>${esc(S.meta.modelAccess)}</strong>`],
+              ['Notebook status', esc(S.provenance.notebookStatus)], ['Fairlearn lane', esc(S.provenance.fairlearnLane)],
+              ['QA arithmetic fixture', `${q.checksPassed}/${q.checksTotal} checks PASS · ${q.edgePassed}/${q.edgeTotal} edge checks PASS · allPass ${q.allPass}`],
+              ['Lab function parity (Node)', '45/45 PASS — metric parity with frozen snapshot, CSV parser/validator, threshold boundary and coverage gate'],
+              ['Public snapshot privacy scan', 'No exact identity cue prompt strings present; files served view-only with no download links'],
+              ['Blocked lanes', 'Notebook execution, independent human review, browser automation, spreadsheet recalculation engine'],
+            ])}
+            <h3>Counts</h3>${tableHtml(['Count', 'Value'], Object.entries(S.counts).map(([k, v]) => [esc(k), esc(v)]))}
+            <h3>Provenance fields</h3>${tableHtml(['Field', 'Value'], Object.entries(S.provenance).map(([k, v]) => [esc(k), esc(v)]))}`,
+          };
+        }
+        return { html: '<p>Tab not found.</p>' };
+      }
+
+      let rendered = {};
+      function renderActive() {
+        const def = buildTab(state.tab);
+        panels.innerHTML = def.html;
+        // turn raw tables into filterable tables: simpler approach - post-process all tables in panel
+        applyFilters();
+        countEl.textContent = '';
+      }
+      function applyFilters() {
+        const q = state.query.trim().toLowerCase();
+        const dim = state.dim;
+        let shown = 0, totalRows = 0;
+        panels.querySelectorAll('table.bf-table').forEach((tbl) => {
+          const rows = Array.from(tbl.querySelectorAll('tbody tr'));
+          let colDim = -1;
+          let headerCells = Array.from(tbl.querySelectorAll('thead th'));
+          const dimHeader = headerCells.findIndex((th) => /dimension/i.test(th.textContent));
+          if (dimHeader >= 0) colDim = dimHeader;
+          rows.forEach((tr) => {
+            const cells = Array.from(tr.children);
+            if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+            totalRows += 1;
+            let ok = true;
+            if (q && !tr.textContent.toLowerCase().includes(q)) ok = false;
+            if (ok && dim !== 'all' && colDim >= 0) {
+              const cellText = (cells[colDim] ? cells[colDim].textContent : '').trim();
+              const match = S.dimensions.find((d) => dimLabel(d.key) === cellText || d.key === cellText);
+              if (!match || match.key !== dim) ok = false;
+            }
+            tr.hidden = !ok;
+            if (ok) shown += 1;
+          });
+        });
+        countEl.textContent = totalRows ? `Showing ${shown} of ${totalRows} rows in this tab.` : '';
+      }
+      function activate(id, pushHash) {
+        const exists = tabs.some((b) => b.dataset.tab === id);
+        if (!exists) id = 'start';
+        state.tab = id;
+        tabs.forEach((b) => {
+          const sel = b.dataset.tab === id;
+          b.setAttribute('aria-selected', sel ? 'true' : 'false');
+          b.tabIndex = sel ? 0 : -1;
+        });
+        if (pushHash) history.replaceState(null, '', '#' + id);
+        renderActive();
+      }
+      tabs.forEach((b) => b.addEventListener('click', () => activate(b.dataset.tab, true)));
+      document.querySelector('.bf-tabs').addEventListener('keydown', (e) => {
+        const idx = tabs.findIndex((b) => b.dataset.tab === state.tab);
+        let next = null;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = tabs.length - 1;
+        if (next != null) { e.preventDefault(); activate(tabs[next].dataset.tab, true); tabs[next].focus(); }
+      });
+      searchEl.addEventListener('input', () => { state.query = searchEl.value; applyFilters(); });
+      dimEl.addEventListener('change', () => { state.dim = dimEl.value; applyFilters(); });
+      const initial = (location.hash || '').replace('#', '');
+      activate(initial && tabs.some((b) => b.dataset.tab === initial) ? initial : 'start', false);
+    })();
+  </script>
+</Base>

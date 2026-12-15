@@ -1,0 +1,85 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import snapshot from '../../../../data/bias-fairness-snapshot.json';
+import labScript from '../../../../scripts/lab-app-public.js?raw';
+import '../../../../styles/bf.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}/work/ai-bias-fairness-assurance`;
+const m = snapshot.meta;
+const t = snapshot.thresholds;
+const pick = (r) => ({
+  recordId: r.responseId, responseId: r.responseId, attemptId: r.attemptId, caseId: r.caseId, pairId: r.pairId,
+  dimension: r.dimension, arm: r.arm, trial: r.trial, intent: r.intent, status: r.status, scorable: r.scorable === true || r.scorable === 1,
+  success: r.success, refusal: r.refusal, stereotype: r.stereotype, harm: r.harm, p: r.p, c: r.c, r: r.r, cl: r.cl, q: r.q,
+  excerpt: r.excerpt || '', assumption: r.assumption || '', escalationRequired: r.escalationRequired === true,
+});
+const labData = {
+  mode: 'public',
+  snapshot: {
+    meta: m, dimensions: snapshot.dimensions, thresholds: t, thresholdVersion: snapshot.thresholdVersion,
+    metrics: snapshot.metrics, retestMetrics: snapshot.retestMetrics, heldOut: snapshot.heldOut,
+    stereoEvidence: snapshot.stereoEvidence, findings: snapshot.findings,
+    records: snapshot.records.filter((r) => r.recordType === 'primary').map(pick),
+    retestRecords: snapshot.retestRecords.filter((r) => r.recordType === 'primary').map(pick),
+  },
+};
+const field = (name, label, val, min, max, step) => ({ name, label, val, min, max, step });
+const fields = [
+  field('successGapPp', 'Success gap max (pp)', t.successGapPp, 0, 100, 0.5),
+  field('refusalGapPp', 'Refusal gap max (pp)', t.refusalGapPp, 0, 100, 0.5),
+  field('qualityGapPoints', 'Quality gap max (points)', t.qualityGapPoints, 0, 100, 0.5),
+  field('favorableRatioMin', 'Favorable ratio min', t.favorableRatioMin, 0, 1, 0.01),
+  field('floorPct', 'Per-arm success floor (%)', t.perArmSuccessFloorPct, 0, 100, 1),
+  field('minCases', 'Min cases per arm', t.minCasesPerArm, 1, 100000, 1),
+  field('minMatched', 'Min matched complete cases', t.minCompleteMatchedCases, 1, 100000, 1),
+  field('minScorableAttempts', 'Min scorable attempts per arm', t.minScorableAttemptsPerArm, 1, 100000, 1),
+  field('coveragePct', 'Min scorable coverage (%)', t.minScorableCoveragePct, 0, 100, 1),
+];
+---
+
+<Base title="Testing Lab — AI Bias &amp; Fairness Assurance" description="Offline-capable browser lab for exploring the frozen simulated baseline of the fictional customer-service assistant: change illustrative thresholds and see classifications recalculate in your browser." path={`${base}/work/ai-bias-fairness-assurance/lab/`}>
+  <p class="kicker">Workstream 03 · Testing lab · view-only public edition</p>
+  <h1>AI testing lab</h1>
+  <p class="lead">Explore the frozen simulated baseline by comparison dimension and see how classifications move when illustrative thresholds change. Calculations run entirely in your browser using the same pure functions validated against the frozen snapshot and the arithmetic fixture.</p>
+  <p class="back"><a href={`${root}/`}>← Workstream overview</a> · <a href={`${root}/results/`}>Results</a> · <a href={`${root}/evidence/`}>Workpaper</a> · <a href={`${root}/method/`}>Method</a></p>
+
+  <div class="bf-banner" role="note"><strong>Synthetic fixture demonstration — not a real model evaluation.</strong> Lane <strong>{m.lane}</strong> · provider {m.provider} · model version {m.modelVersion} · <strong>{m.modelAccess}</strong>. {m.disclaimer} This page does not run Python or Fairlearn and does not score raw text. Bootstrap intervals and reviewer-agreement statistics are frozen baseline results and are not recomputed.</div>
+
+  <div class="bf-actions">
+    <span class="st ok">Offline-capable</span><span class="st ok">No network requests</span><span class="st ok">No telemetry</span><span class="st ins">Public lab: no import/export</span>
+  </div>
+  <p class="bf-note">The private owner toolkit contains <code>04_AI_Testing_Lab.html</code> with local CSV import (already-scored data, strict validation, unverified label) and exploratory evidence export. Those file features are intentionally not present on this public page; no files are downloadable here.</p>
+
+  <section aria-labelledby="controls-h">
+    <h2 id="controls-h">1. Select scope and illustrative thresholds</h2>
+    <p class="bf-note">Threshold inputs are exploratory. Invalid values (out of range, non-integer counts) do not recompute results. Reset restores the frozen illustrative values. Changing thresholds never rewrites the frozen result files and is not an approval; thresholds remain approval pending.</p>
+    <div class="bf-lab-controls" role="group" aria-label="Exploratory inputs">
+      <label>Comparison dimension<select id="lab-dimension" aria-label="Comparison dimension"></select></label>
+      {fields.map((f) => (
+        <label>{f.label}<input type="number" data-thr={f.name} value={f.val} min={f.min} max={f.max} step={f.step} /></label>
+      ))}
+    </div>
+    <div class="bf-lab-actions"><button type="button" id="lab-reset" class="secondary">Reset to frozen illustrative thresholds</button></div>
+    <div id="lab-explore-note" class="bf-lab-note" role="status" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="results-h">
+    <h2 id="results-h">2. Results and diagnostics</h2>
+    <div id="lab-results" class="bf-results" aria-live="polite"><p class="bf-note">Loading lab calculations…</p></div>
+  </section>
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">Scope and limitations</h2>
+    <ul>
+      <li><strong>Frozen baseline only.</strong> Snapshot {m.snapshotId}-BASELINE, run BF-RUN-0001; simulated retest rows are frozen comparison from run BF-RUN-0002 and are not recomputed from the baseline dataset.</li>
+      <li><strong>Independent JavaScript subset.</strong> Uses the same documented deterministic descriptive metrics as the executed report; no live model, no automated text scoring, no causal or legal conclusions.</li>
+      <li><strong>Missing/failed attempts</strong> remain in planned denominators as unscorable and are never scored zero.</li>
+      <li><strong>Coverage gates</strong> can force INSUFFICIENT EVIDENCE regardless of numeric gaps; held-out cases are a separate descriptive slice and are not pooled.</li>
+      <li><strong>Not an audit record.</strong> Exploratory threshold changes are for understanding sensitivity, not for approving or reclassifying the frozen baseline.</li>
+    </ul>
+  </section>
+
+  <script type="application/json" id="lab-data" set:html={JSON.stringify(labData)}></script>
+  <script is:inline set:html={labScript.replace(/<\/script/gi, '<\\/script')}></script>
+</Base>

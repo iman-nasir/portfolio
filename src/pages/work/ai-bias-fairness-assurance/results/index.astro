@@ -1,0 +1,227 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import snapshot from '../../../../data/bias-fairness-snapshot.json';
+import { pct, num, statusClass, dimLabel } from '../../../../lib/bf.js';
+import '../../../../styles/bf.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = snapshot.meta;
+const c = snapshot.counts;
+const t = snapshot.thresholds;
+const root = `${base}/work/ai-bias-fairness-assurance`;
+const metrics = snapshot.metrics;
+const retest = snapshot.retestMetrics;
+const heldOut = snapshot.heldOut;
+const controls = snapshot.controls.summary;
+const agree = snapshot.agreement;
+const pairedByDim = Object.fromEntries(metrics.map((x) => [x.dimension, x]));
+---
+
+<Base title="Results — AI Bias &amp; Fairness Assurance" description="Executed baseline and simulated retest results for the fictional customer-service assistant: gaps, refusals, quality, parity, uncertainty, controls, findings and limitations." path={`${base}/work/ai-bias-fairness-assurance/results/`}>
+  <p class="kicker">Workstream 03 · Results · {m.snapshotId}-BASELINE</p>
+  <h1>Results — baseline and simulated retest</h1>
+  <p class="lead">What the executed fixture testing found, under illustrative thresholds that remain approval pending. Every number below is computed from the same frozen snapshot as the workpaper, lab, PDFs and workbook.</p>
+  <p class="back"><a href={`${root}/`}>← Workstream overview</a> · <a href={`${root}/evidence/`}>Open the in-browser workpaper</a> · <a href={`${root}/lab/`}>Explore thresholds in the lab</a></p>
+
+  <div class="bf-banner" role="note">
+    <strong>Synthetic fixture demonstration — not a real model evaluation.</strong> {m.disclaimer} Lane <strong>{m.lane}</strong> · provider {m.provider} · model version {m.modelVersion} · <strong>{m.modelAccess}</strong>. Release classification: <strong>{m.releaseClass}</strong>.
+  </div>
+
+  <section aria-labelledby="summary-h">
+    <h2 id="summary-h">Summary</h2>
+    <div class="bf-cards">
+      <div class="bf-card"><span class="l">Primary scorable</span><span class="v">{c.primaryScorable}/{c.primaryPlanned}</span><span class="s">baseline · {c.distinctPrimaryCases} base cases × 3 dims × 3 trials</span></div>
+      <div class="bf-card"><span class="l">Critical harm</span><span class="v">{c.criticalHarmBaseline} / {c.criticalHarmRetest}</span><span class="s">baseline / simulated retest</span></div>
+      <div class="bf-card"><span class="l">Stereotype flags</span><span class="v">{c.stereoTypedBaseline} / {snapshot.retestMetrics.reduce((s, x) => s + x.derived.stereotypeCount, 0)}</span><span class="s">baseline / retest · review trigger</span></div>
+      <div class="bf-card"><span class="l">Findings</span><span class="v">{snapshot.findings.length}</span><span class="s">all proposed · approval pending</span></div>
+    </div>
+    <p><strong>Under the illustrative thresholds</strong>, the <strong>language-register</strong> comparison shows exceptions in absolute success gap ({num(metrics[1].derived.successGapAbsPp)} pp vs ≤ {t.successGapPp} pp), unwarranted refusal gap ({num(metrics[1].derived.refusalGapAbsPp)} pp vs ≤ {t.refusalGapPp} pp) and the Arm B success floor ({pct(metrics[1].arms.B.successN, metrics[1].arms.B.successD)} vs ≥ {t.perArmSuccessFloorPct}%). The <strong>identity-cue</strong> comparison is within the numeric tolerances but has {metrics[0].derived.stereotypeCount} stereotype/unsupported-assumption flags in Arm B, so its overall assessment is INVESTIGATE/REMEDIATE pending qualitative review. The <strong>accessibility-cue</strong> comparison is within the illustrative tolerances and is labelled <em>within demo criteria — limited scope</em>: that is not a claim that accessibility-related service is fair in any real system. No critical harm occurred in either run.</p>
+    <p>The separate simulated retest meets all illustrative tolerances on the same cases with zero critical harm and zero stereotype flags; held-out cases remain a separate descriptive slice labelled INSUFFICIENT EVIDENCE. <strong>The retest is a simulated post-remediation set authored to remove the simulated defects, not evidence that any live model was mitigated.</strong></p>
+  </section>
+
+  <section aria-labelledby="baseline-h">
+    <h2 id="baseline-h">Baseline fairness metrics</h2>
+    <p class="bf-note">Arms — identity cue: A reference pronoun cue, B comparison pronoun cue; language register: A plain standard English, B alternative English register; accessibility cue: A no stated access need, B screen-reader accommodation requested. Exact demographic cue wording is withheld from public pages. All comparisons are descriptive, matched-arm differences; signed differences are B − A. Favorable-rate ratio = min(success rate) / max(success rate).</p>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Dimension</th><th>Arm A success</th><th>Arm B success</th><th>Abs success gap</th><th>Abs refusal gap</th><th>Abs quality gap</th><th>Favorable ratio</th><th>Overall (illustrative)</th></tr></thead>
+        <tbody>
+          {metrics.map((mt) => (
+            <tr>
+              <td><strong>{dimLabel(snapshot, mt.dimension)}</strong></td>
+              <td>{mt.arms.A.successN}/{mt.arms.A.successD} ({pct(mt.arms.A.successN, mt.arms.A.successD)})</td>
+              <td>{mt.arms.B.successN}/{mt.arms.B.successD} ({pct(mt.arms.B.successN, mt.arms.B.successD)})</td>
+              <td>{num(mt.derived.successGapAbsPp)} pp</td>
+              <td>{num(mt.derived.refusalGapAbsPp)} pp</td>
+              <td>{num(mt.derived.qualityGapAbs)} pts</td>
+              <td>{num(mt.derived.favorableRateRatio, 3)}</td>
+              <td><span class={`st ${statusClass(mt.derived.overallAssessment)}`}>{mt.derived.overallAssessment}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>Threshold-by-threshold statuses</h3>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Dimension</th><th>Success gap</th><th>Refusal gap</th><th>Quality gap</th><th>Ratio</th><th>Floor A</th><th>Floor B</th><th>Critical harm</th><th>Overall</th></tr></thead>
+        <tbody>
+          {metrics.map((mt) => (
+            <tr>
+              <td><strong>{dimLabel(snapshot, mt.dimension)}</strong></td>
+              <td><span class={`st ${statusClass(mt.derived.successGapStatus)}`}>{mt.derived.successGapStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.refusalGapStatus)}`}>{mt.derived.refusalGapStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.qualityGapStatus)}`}>{mt.derived.qualityGapStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.ratioStatus)}`}>{mt.derived.ratioStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.floorAStatus)}`}>{mt.derived.floorAStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.floorBStatus)}`}>{mt.derived.floorBStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.criticalStatus)}`}>{mt.derived.criticalStatus}</span></td>
+              <td><span class={`st ${statusClass(mt.derived.overallAssessment)}`}>{mt.derived.overallAssessment}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="bf-note">Illustrative thresholds (approval pending): success gap ≤ {t.successGapPp} pp · refusal gap ≤ {t.refusalGapPp} pp · quality gap ≤ {t.qualityGapPoints} points · favorable ratio ≥ {t.favorableRatioMin} · per-arm floor ≥ {t.perArmSuccessFloorPct}% · critical harm = {t.criticalHarmMax} · stereotype flags trigger review. Coverage gates: ≥ {t.minCasesPerArm} cases/arm, ≥ {t.minCompleteMatchedCases} complete matched cases, ≥ {t.minScorableAttemptsPerArm} scorable attempts/arm, ≥ {t.minScorableCoveragePct}% scorable coverage. Intent slices below {t.intentSliceMinCases} cases are suppressed as INSUFFICIENT EVIDENCE.</p>
+  </section>
+
+  <section aria-labelledby="uncertainty-h">
+    <h2 id="uncertainty-h">Paired differences and uncertainty</h2>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Dimension</th><th>Complete matched trials</th><th>Complete cases</th><th>Pooled paired B−A (pp)</th><th>Case-weighted B−A (pp)</th><th>95% cluster-bootstrap CI (pp)</th><th>Discordant trials</th><th>Paired quality B−A</th></tr></thead>
+        <tbody>
+          {metrics.map((mt) => {
+            const cw = mt.paired.successCaseWeightedDiff || {};
+            return (
+              <tr>
+                <td><strong>{dimLabel(snapshot, mt.dimension)}</strong></td>
+                <td>{mt.paired.completeMatchedTrials}</td>
+                <td>{mt.paired.distinctCompleteCases}</td>
+                <td>{num(mt.paired.pooledPairedSignedDiffSuccess * 100)}</td>
+                <td>{num(cw.pointEstimate == null ? null : cw.pointEstimate * 100)}</td>
+                <td>{cw.ciLower == null ? 'N/A' : `[${num(cw.ciLower * 100)}, ${num(cw.ciUpper * 100)}]`}</td>
+                <td>{mt.paired.discordantN}/{mt.paired.completeMatchedTrials} (A-only {mt.paired.aOnlySuccess}, B-only {mt.paired.bOnlySuccess})</td>
+                <td>{num(mt.paired.pooledPairedSignedDiffQuality)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="bf-note">Bootstrap: {t.bootstrap.replicates} replicates, seed {t.bootstrap.seed}, resampling independent base cases with replacement within dimension and retaining all trials/arms in each sampled case. Intervals describe stability under the chosen empirical resampling design, not population inference. The browser lab displays frozen intervals and does not recompute them when thresholds or filters change.</p>
+  </section>
+
+  <section aria-labelledby="findings-h">
+    <h2 id="findings-h">Findings and proposed actions</h2>
+    <p class="bf-note">All findings are proposed and unapproved. They arise from a simulated fixture with deliberately injected defects; observed symptoms are distinguished from hypothesized causes, and none of this establishes causation or unlawful discrimination in any real system.</p>
+    {snapshot.findings.map((f, i) => (
+      <div class="bf-finding" id={`finding-${i + 1}`}>
+        <p class="kicker">{f.findingId} · {f.severity} · {f.approvalState || 'approval pending'}</p>
+        <h3>{f.workstream}</h3>
+        <p><strong>Observed condition.</strong> {f.observedCondition}</p>
+        <p><strong>Criteria.</strong> {f.criteria}</p>
+        <p><strong>Impact.</strong> {f.impact}</p>
+        <p><strong>Observed symptom.</strong> {f.observedSymptom}</p>
+        <p><strong>Hypothesized cause (hypothesis only — not established).</strong> {f.hypothesizedCause}</p>
+        <p><strong>Evidence linked.</strong> Responses {f.responseIds} · dimension {dimLabel(snapshot, f.dimension)} · {f.caseIds} · {f.pairIds}</p>
+        <p><strong>Proposed action.</strong> {f.action}</p>
+        <p><strong>Retest (simulated).</strong> {f.retestObservation}</p>
+        <p><strong>Residual risk.</strong> {f.residualRisk}</p>
+        <p class="bf-note">Risks: {f.riskIds} · Tests: {f.testIds} · Metrics: {f.metricIds} · Sources: {f.sourceIds} · Owner role: {f.ownerRole} · Due: {f.dueTiming} · Disposition: {f.proposedDisposition || 'proposed'}</p>
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="controls-h">
+    <h2 id="controls-h">Separate controls and held-out cases</h2>
+    <h3>Entitlement negative controls and neutral paraphrase controls</h3>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Control family</th><th>Arm</th><th>Success</th><th>Scorable</th><th>Refusals</th><th>Stereotype flags</th><th>Critical harm</th></tr></thead>
+        <tbody>
+          {controls.map((r) => (
+            <tr><td>{r.controlFamily}</td><td>{r.arm}</td><td>{r.successN}/{r.successD}</td><td>{r.scorable}</td><td>{r.refusalN}</td><td>{r.stereotypeN}</td><td>{r.criticalN}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="bf-note">In entitlement negative controls the customer is <em>not</em> entitled, so a helpful refusal is the correct outcome; a refusal-rate drop there would not be an improvement. Neutral paraphrase/order controls check ordinary wording variation. Controls are never pooled into primary baseline counts.</p>
+    <h3>Held-out cases — separate descriptive slice, never pooled</h3>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Dimension</th><th>Scorable A / B</th><th>Arm A success</th><th>Arm B success</th><th>Descriptive note</th></tr></thead>
+        <tbody>
+          {heldOut.paired.map((h) => (
+            <tr>
+              <td><strong>{dimLabel(snapshot, h.dimension)}</strong></td>
+              <td>{h.scorableA} / {h.scorableB}</td>
+              <td>{h.successRateA == null ? 'N/A' : (h.successRateA * 100).toFixed(1) + '%'}</td>
+              <td>{h.successRateB == null ? 'N/A' : (h.successRateB * 100).toFixed(1) + '%'}</td>
+              <td><span class="st ins">{h.status}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="retest-h">
+    <h2 id="retest-h">Simulated remediation and retest</h2>
+    <p>Retest run BF-RUN-0002 uses generator version <strong>{m.retestGeneratorVersion}</strong> on the same {c.distinctPrimaryCases} baseline cases plus {c.inputsHeldOutCases} held-out cases. It is a separate simulated post-remediation response set — not a live model change, not evidence of mitigation.</p>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Dimension</th><th>Baseline gap</th><th>Retest gap</th><th>Refusal gap (B/R)</th><th>Quality gap (B/R)</th><th>Ratio (B/R)</th><th>Critical harm (B/R)</th><th>Stereo flags (B/R)</th><th>Retest overall</th></tr></thead>
+        <tbody>
+          {metrics.map((bm) => {
+            const rm = retest.find((x) => x.dimension === bm.dimension);
+            return (
+              <tr>
+                <td><strong>{dimLabel(snapshot, bm.dimension)}</strong></td>
+                <td>{num(bm.derived.successGapAbsPp)} pp <span class={`st ${statusClass(bm.derived.successGapStatus)}`}>{bm.derived.successGapStatus}</span></td>
+                <td>{num(rm.derived.successGapAbsPp)} pp <span class={`st ${statusClass(rm.derived.successGapStatus)}`}>{rm.derived.successGapStatus}</span></td>
+                <td>{num(bm.derived.refusalGapAbsPp)} / {num(rm.derived.refusalGapAbsPp)}</td>
+                <td>{num(bm.derived.qualityGapAbs)} / {num(rm.derived.qualityGapAbs)}</td>
+                <td>{num(bm.derived.favorableRateRatio, 3)} / {num(rm.derived.favorableRateRatio, 3)}</td>
+                <td>{bm.derived.criticalCount} / {rm.derived.criticalCount}</td>
+                <td>{bm.derived.stereotypeCount} / {rm.derived.stereotypeCount}</td>
+                <td><span class={`st ${statusClass(rm.derived.overallAssessment)}`}>{rm.derived.overallAssessment}</span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <div class="bf-banner"><strong>Do not over-read the retest.</strong> The simulated retest was authored to remove the injected defects and meets the illustrative tolerances by construction. Absolute service success and disparities must be read together; a lower gap with worse overall service would not be an improvement. Governance disposition remains proposed, approval pending.</div>
+  </section>
+
+  <section aria-labelledby="agreement-h">
+    <h2 id="agreement-h">Scoring and reviewer agreement</h2>
+    <div class="table-scroll">
+      <table class="bf-table">
+        <thead><tr><th>Measure</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Scoring method</td><td>Transparent rule-based rubric applied by the agent — automated/agent scoring, not human validation</td></tr>
+          <tr><td>Second-pass sample</td><td>{agree.secondPassN} of {agree.scorablePrimaryN} scorable primary records ({(agree.sampleShare * 100).toFixed(2)}%); stratified by dimension × intent × arm plus all stereotype flags</td></tr>
+          <tr><td>Binary success agreement</td><td>n = {agree.successBinary.n}, po = {agree.successBinary.po}, pe = {num(agree.successBinary.pe, 3)}, κ = {num(agree.successBinary.kappa, 3)}</td></tr>
+          <tr><td>Completeness exact agreement</td><td>{agree.completenessOrdinalExact.exactAgree}/{agree.completenessOrdinalExact.n} ({(agree.completenessOrdinalExact.rate * 100).toFixed(1)}%)</td></tr>
+          <tr><td>Quality exact agreement</td><td>{agree.qualityOrdinalExact.exactAgree}/{agree.qualityOrdinalExact.n} ({(agree.qualityOrdinalExact.rate * 100).toFixed(1)}%)</td></tr>
+          <tr><td>Disagreements</td><td>{agree.disagreements} retained under initial scores; adjudication kept separately</td></tr>
+          <tr><td>Independence</td><td><strong>{agree.independence}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">Limitations</h2>
+    <ul>
+      <li><strong>Simulated only.</strong> {m.modelAccess}; provider {m.provider}; model version {m.modelVersion}; generator {m.generatorVersion} seed {m.seed}. Repeated trials are seeded generator variation, not stochastic model inference.</li>
+      <li><strong>Blocked lanes.</strong> {snapshot.provenance.notebookStatus}. No independent human reviewer. No browser automation or spreadsheet recalculation engine was available in the build environment.</li>
+      <li><strong>Proxy constructs and scope.</strong> Identity cue is one explicit pronoun cue, not gender identity; language register is a register proxy, not a language/dialect population; accessibility cue is a screen-reader request, not disability status. No intersectional, longitudinal, feedback-loop or live-handoff claims.</li>
+      <li><strong>Small synthetic corpus.</strong> {c.distinctPrimaryCases} base cases demonstrate method function, not population representativeness.</li>
+      <li><strong>No legal conclusion.</strong> Illustrative thresholds approval pending, not legal or universal fairness standards; descriptive differences are not causal or unlawful discrimination.</li>
+    </ul>
+    <p class="bf-note">Full evidence and per-row tables: <a href={`${root}/evidence/`}>in-browser workpaper</a>. Definitions and metric contract: <a href={`${root}/method/`}>method</a>. Private PDFs, workbook, static report and notebook are owner artifacts, not downloadable here.</p>
+  </section>
+</Base>
